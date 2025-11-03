@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:luarsekolah_app/service/auth_service.dart';
+import 'package:luarsekolah_app/service/user_service.dart';
 
 class RegistrationController extends GetxController {
   final AuthService _authService = Get.find();
+  final UserService _userService = Get.find();
 
   // 1. Controllers (Sama)
   final nameController = TextEditingController();
@@ -189,6 +191,10 @@ class RegistrationController extends GetxController {
         email: emailController.text,
         whatsapp: whatsappController.text,
         password: passwordController.text,
+      );
+      await _userService.saveRegistrationData(
+        regName: nameController.text,
+        regEmail: emailController.text,
       );
 
       // 3. Tutup dialog loading (FIX 1)

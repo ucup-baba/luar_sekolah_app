@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 // Import Service
 import 'package:luarsekolah_app/service/auth_service.dart';
+import 'package:luarsekolah_app/service/user_service.dart';
 
 // Import Fitur-fitur
 import 'package:luarsekolah_app/features/register/register_binding.dart';
@@ -15,9 +16,11 @@ import 'package:luarsekolah_app/features/login/login_page.dart';
 import 'package:luarsekolah_app/features/home/home_binding.dart';
 import 'package:luarsekolah_app/features/home/home_page.dart';
 
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   Get.put(AuthService());
+  Get.put(UserService());
   runApp(MyApp());
 }
 

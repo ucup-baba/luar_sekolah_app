@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:carousel_slider_plus/carousel_slider_plus.dart';
+import 'package:get/get.dart';
+import '../../../service/user_service.dart';
 
 class BerandaTab extends StatelessWidget {
   const BerandaTab({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    final UserService userService = Get.find<UserService>();
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -14,7 +17,7 @@ class BerandaTab extends StatelessWidget {
           children: [
             CircleAvatar(
               backgroundImage: NetworkImage(
-                'https://via.placeholder.com/150',
+                'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTc-iQQykNOYqYaTDZvhrir9LEWGT8Ac2fkxA&s',
               ), // Ganti dengan URL profil user
               radius: 18,
             ),
@@ -26,14 +29,14 @@ class BerandaTab extends StatelessWidget {
                   'Hallo,',
                   style: TextStyle(color: Colors.black54, fontSize: 14),
                 ),
-                Text(
-                  'Ahmad Sahroni 👋', // Ganti dengan nama user
+                Obx(() => Text(
+                  '${userService.name.value} 👋', // Ambil nama dari service
                   style: TextStyle(
                     color: Colors.black87,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
-                ),
+                )),
               ],
             ),
           ],
@@ -99,9 +102,10 @@ class BerandaTab extends StatelessWidget {
       ),
       items:
           [
-            'https://luarsekolah.com/img/carousel/prakerja-okt.webp',
-            'https://luarsekolah.com/img/carousel/belajarbekerja.webp',
-            'https://luarsekolah.com/img/carousel/digitalmarketing.webp',
+            'https://luarsekolah.com/_next/image?url=https%3A%2F%2Ffile.luarsekolah.com%2Fstorage%2Flive%2Fblog%2F546-68b7f48747167.png&w=1920&q=75',
+            // sambung lagi biar gak monoton
+            'https://luarsekolah.com/_next/image?url=https%3A%2F%2Ffile.luarsekolah.com%2Fstorage%2Flive%2Fblog%2F533-6878b37423b0b.png&w=1920&q=75',
+            'https://luarsekolah.com/_next/image?url=https%3A%2F%2Ffile.luarsekolah.com%2Fstorage%2Flive%2Fblog%2F530-685ba6011bf2f.png&w=1920&q=75',
           ].map((i) {
             return Builder(
               builder: (BuildContext context) {
@@ -213,7 +217,7 @@ class BerandaTab extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 16.0),
         children: [
           _buildClassCard(
-            'https://luarsekolah.com/img/kelas/teknik-pemilahan-dan-pengolahan-sampah.webp',
+            'http://1.bp.blogspot.com/-jin44yY2jgk/UPSN8FJ66JI/AAAAAAAADHA/f5CO66P4xr4/s1600/mokup-sampah.png',
             'Teknik Pemilahan dan Pengolahan Sampah',
             'Prakerja',
             'SPL',
@@ -222,7 +226,7 @@ class BerandaTab extends StatelessWidget {
           ),
           SizedBox(width: 15),
           _buildClassCard(
-            'https://luarsekolah.com/img/kelas/meningkatkan-produktivitas-budidaya-tanaman-jagung-untuk-petani.webp',
+            'https://i.pinimg.com/564x/54/70/a0/5470a0863ecb88e7961b489264a2d6b4.jpg',
             'Meningkatkan Produktivitas Budidaya Tanaman Jagung untuk Petani Y',
             'Prakerja',
             'Digital', // Contoh
@@ -231,8 +235,8 @@ class BerandaTab extends StatelessWidget {
           ),
           SizedBox(width: 15),
           _buildClassCard(
-            'https://luarsekolah.com/img/kelas/membuat-toko-online-menggunakan-wordpress.webp',
-            'Membuat Toko Online Menggunakan WordPress',
+            'https://storage.googleapis.com/tprt0ezsggqjornc7nf1wwluvgulhr/BlogImageUrl/6qHVRKykHygRq0dg.png',
+            'Membuka Toko Online',
             'UMKM',
             'Digital', // Contoh
             '4.7',
@@ -259,17 +263,29 @@ class BerandaTab extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(12),
-              ),
-              child: Image.network(
-                imageUrl,
-                height: 100,
-                width: double.infinity,
-                fit: BoxFit.cover,
-              ),
-            ),
+           ClipRRect(
+  borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(12),
+),
+child: Image.network(
+imageUrl,
+height: 100,
+width: double.infinity,
+fit: BoxFit.cover,
+// --- TAMBAHKAN 'errorBuilder' INI ---
+errorBuilder: (context, error, stackTrace) {
+return Container(
+height: 100,
+color: Colors.grey[200],
+child: Icon(
+Icons.broken_image_outlined,
+ color: Colors.grey[400],
+),
+);
+},
+ // --- BATAS PENAMBAHAN ---
+),
+),
             Padding(
               padding: const EdgeInsets.all(8.0),
               child: Column(
