@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:carousel_slider_plus/carousel_slider_plus.dart';
 import 'package:get/get.dart';
 import '../../../service/user_service.dart';
+import 'dart:io';
 
 class BerandaTab extends StatelessWidget {
   const BerandaTab({Key? key}) : super(key: key);
@@ -15,12 +16,13 @@ class BerandaTab extends StatelessWidget {
         elevation: 0,
         title: Row(
           children: [
-            CircleAvatar(
-              backgroundImage: NetworkImage(
-                'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTc-iQQykNOYqYaTDZvhrir9LEWGT8Ac2fkxA&s',
-              ), // Ganti dengan URL profil user
+            Obx(() => CircleAvatar(
               radius: 18,
-            ),
+              backgroundColor: Colors.grey[200],
+              backgroundImage: userService.profileImagePath.value.isNotEmpty
+                  ? FileImage(File(userService.profileImagePath.value))
+                  : NetworkImage('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTc-iQQykNOYqYaTDZvhrir9LEWGT8Ac2fkxA&s') as ImageProvider,
+            )),
             SizedBox(width: 10),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
