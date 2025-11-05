@@ -3,6 +3,9 @@ import 'package:carousel_slider_plus/carousel_slider_plus.dart';
 import 'package:get/get.dart';
 import '../../../service/user_service.dart';
 import 'dart:io';
+import 'package:luarsekolah_app/models/class_model.dart'; // <-- 2. IMPORT
+import 'package:luarsekolah_app/models/class_category_model.dart'; // <-- 2. IMPORT
+import 'package:luarsekolah_app/service/class_service.dart';
 
 class BerandaTab extends StatelessWidget {
   const BerandaTab({Key? key}) : super(key: key);
@@ -16,13 +19,18 @@ class BerandaTab extends StatelessWidget {
         elevation: 0,
         title: Row(
           children: [
-            Obx(() => CircleAvatar(
-              radius: 18,
-              backgroundColor: Colors.grey[200],
-              backgroundImage: userService.profileImagePath.value.isNotEmpty
-                  ? FileImage(File(userService.profileImagePath.value))
-                  : NetworkImage('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTc-iQQykNOYqYaTDZvhrir9LEWGT8Ac2fkxA&s') as ImageProvider,
-            )),
+            Obx(
+              () => CircleAvatar(
+                radius: 18,
+                backgroundColor: Colors.grey[200],
+                backgroundImage: userService.profileImagePath.value.isNotEmpty
+                    ? FileImage(File(userService.profileImagePath.value))
+                    : NetworkImage(
+                            'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTc-iQQykNOYqYaTDZvhrir9LEWGT8Ac2fkxA&s',
+                          )
+                          as ImageProvider,
+              ),
+            ),
             SizedBox(width: 10),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -31,14 +39,16 @@ class BerandaTab extends StatelessWidget {
                   'Hallo,',
                   style: TextStyle(color: Colors.black54, fontSize: 14),
                 ),
-                Obx(() => Text(
-                  '${userService.name.value} 👋', // Ambil nama dari service
-                  style: TextStyle(
-                    color: Colors.black87,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                Obx(
+                  () => Text(
+                    '${userService.name.value} 👋', // Ambil nama dari service
+                    style: TextStyle(
+                      color: Colors.black87,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                )),
+                ),
               ],
             ),
           ],
@@ -212,51 +222,26 @@ class BerandaTab extends StatelessWidget {
   }
 
   Widget _buildPopularClassList() {
+    final ClassService classService = Get.find();
+
     return Container(
-      height: 220, // Sesuaikan tinggi sesuai kebutuhan
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: 16.0),
-        children: [
-          _buildClassCard(
-            'http://1.bp.blogspot.com/-jin44yY2jgk/UPSN8FJ66JI/AAAAAAAADHA/f5CO66P4xr4/s1600/mokup-sampah.png',
-            'Teknik Pemilahan dan Pengolahan Sampah',
-            'Prakerja',
-            'SPL',
-            '4.5',
-            'Rp 1.500.000',
-          ),
-          SizedBox(width: 15),
-          _buildClassCard(
-            'https://i.pinimg.com/564x/54/70/a0/5470a0863ecb88e7961b489264a2d6b4.jpg',
-            'Meningkatkan Produktivitas Budidaya Tanaman Jagung untuk Petani Y',
-            'Prakerja',
-            'Digital', // Contoh
-            '4.5',
-            'Rp 1.500.000',
-          ),
-          SizedBox(width: 15),
-          _buildClassCard(
-            'https://storage.googleapis.com/tprt0ezsggqjornc7nf1wwluvgulhr/BlogImageUrl/6qHVRKykHygRq0dg.png',
-            'Membuka Toko Online',
-            'UMKM',
-            'Digital', // Contoh
-            '4.7',
-            'Rp 1.200.000',
-          ),
-        ],
+      height: 220, // Sesuaikan tinggi
+      child: Obx(
+        () => ListView.builder(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: 16.0),
+          itemCount: classService.classes.length, // Ambil dari service
+          itemBuilder: (context, index) {
+            final kelas = classService.classes[index];
+            final kategori = classService.getCategoryById(kelas.categoryId);
+            return _buildClassCard(kelas, kategori); // Kirim model
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildClassCard(
-    String imageUrl,
-    String title,
-    String tag1,
-    String tag2,
-    String rating,
-    String price,
-  ) {
+  Widget _buildClassCard(ClassModel kelas, ClassCategoryModel kategori) {
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -265,56 +250,41 @@ class BerandaTab extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-           ClipRRect(
-  borderRadius: const BorderRadius.vertical(
-        top: Radius.circular(12),
-),
-child: Image.network(
-imageUrl,
-height: 100,
-width: double.infinity,
-fit: BoxFit.cover,
-// --- TAMBAHKAN 'errorBuilder' INI ---
-errorBuilder: (context, error, stackTrace) {
-return Container(
-height: 100,
-color: Colors.grey[200],
-child: Icon(
-Icons.broken_image_outlined,
- color: Colors.grey[400],
-),
-);
-},
- // --- BATAS PENAMBAHAN ---
-),
-),
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(12),
+              ),
+              child: Image.file(
+                File(kelas.thumbnailPath), // Ambil path dari model
+                height: 100,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) =>
+                    Container(height: 100, color: Colors.grey[200]),
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.all(8.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    title,
+                    kelas.name, // Ambil nama dari model
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                   SizedBox(height: 5),
-                  Row(
-                    children: [
-                      _buildTag(tag1, Colors.blue[100]!, Colors.blue[800]!),
-                      SizedBox(width: 5),
-                      _buildTag(tag2, Colors.green[100]!, Colors.green[800]!),
-                    ],
-                  ),
+                  Row(children: [_buildTag(kategori.name, kategori.color)]),
                   SizedBox(height: 5),
                   Row(
                     children: [
-                      Icon(Icons.star, color: Colors.amber, size: 16),
-                      Text(rating, style: TextStyle(fontSize: 12)),
+                      // (Kita belum punya rating di model, bisa ditambah nanti)
+                      // Icon(Icons.star, color: Colors.amber, size: 16),
+                      // Text(rating, style: TextStyle(fontSize: 12)),
                       Spacer(),
                       Text(
-                        price,
+                        kelas.price, // Ambil harga dari model
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
@@ -331,14 +301,21 @@ Icons.broken_image_outlined,
     );
   }
 
-  Widget _buildTag(String text, Color bgColor, Color textColor) {
+  Widget _buildTag(String text, Color color) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
-        color: bgColor,
+        color: color.withOpacity(0.2),
         borderRadius: BorderRadius.circular(4),
       ),
-      child: Text(text, style: TextStyle(fontSize: 10, color: textColor)),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 10,
+          color: color,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
     );
   }
 }

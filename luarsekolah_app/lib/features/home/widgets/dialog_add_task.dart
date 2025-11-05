@@ -9,15 +9,19 @@ import '../../../models/task_model.dart';
 
 // KODE YANG BENAR:
 class AddTaskDialog extends StatefulWidget {
-  final Function(String? id, String title, DateTime startTime, DateTime endTime, String categoryId) onTaskSaved;
+  final Function(
+    String? id,
+    String title,
+    DateTime startTime,
+    DateTime endTime,
+    String categoryId,
+  )
+  onTaskSaved;
   final TaskModel? taskToEdit;
   // ...c
 
-  const AddTaskDialog({
-    Key? key, 
-    required this.onTaskSaved, 
-    this.taskToEdit
-    }) : super(key: key);
+  const AddTaskDialog({Key? key, required this.onTaskSaved, this.taskToEdit})
+    : super(key: key);
 
   @override
   _AddTaskDialogState createState() => _AddTaskDialogState();
@@ -44,21 +48,22 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
   @override
   void initState() {
     super.initState();
-    
+
     // --- Logika pre-fill untuk Mode Edit ---
     if (isEditMode) {
       final task = widget.taskToEdit!;
       _titleController.text = task.title;
-      
+
       _selectedDate = task.startTime;
-      _dateController.text = DateFormat('d MMMM yyyy', 'id_ID').format(_selectedDate!);
-      
+      _dateController.text = DateFormat(
+        'd MMMM yyyy',
+        'id_ID',
+      ).format(_selectedDate!);
+
       _selectedStartTime = TimeOfDay.fromDateTime(task.startTime);
-      _startTimeController.text = _selectedStartTime!.format(context);
 
       _selectedEndTime = TimeOfDay.fromDateTime(task.endTime); // <-- BARU
-      _endTimeController.text = _selectedEndTime!.format(context); // <-- BARU
-      
+
       _selectedCategory = todoService.getCategoryById(task.categoryId);
     } else {
       // Set kategori default jika mode TAMBAH
@@ -93,9 +98,12 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
     }
   }
 
-  Future<void> _pickStartTime() async { // Ganti nama
-    final time =
-        await showTimePicker(context: context, initialTime: _selectedStartTime ?? TimeOfDay.now());
+  Future<void> _pickStartTime() async {
+    // Ganti nama
+    final time = await showTimePicker(
+      context: context,
+      initialTime: _selectedStartTime ?? TimeOfDay.now(),
+    );
     if (time != null) {
       setState(() {
         _selectedStartTime = time;
@@ -106,8 +114,10 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
 
   // --- BARU: Pick End Time ---
   Future<void> _pickEndTime() async {
-    final time =
-        await showTimePicker(context: context, initialTime: _selectedEndTime ?? TimeOfDay.now());
+    final time = await showTimePicker(
+      context: context,
+      initialTime: _selectedEndTime ?? TimeOfDay.now(),
+    );
     if (time != null) {
       setState(() {
         _selectedEndTime = time;
@@ -145,8 +155,7 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
           ],
         ),
         actions: [
-          TextButton(
-              onPressed: () => Get.back(), child: Text('Batal')),
+          TextButton(onPressed: () => Get.back(), child: Text('Batal')),
           ElevatedButton(
             onPressed: () {
               if (_categoryNameController.text.isNotEmpty) {
@@ -175,7 +184,6 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
         _selectedStartTime != null &&
         _selectedEndTime != null &&
         _selectedCategory != null) {
-      
       final finalStartTime = DateTime(
         _selectedDate!.year,
         _selectedDate!.month,
@@ -190,18 +198,23 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
         _selectedDate!.day,
         _selectedEndTime!.hour,
         _selectedEndTime!.minute,
-      );  
-      
+      );
+
       widget.onTaskSaved(
-          widget.taskToEdit?.id,
-          _titleController.text, 
-          finalStartTime, 
-          finalEndTime, 
-          _selectedCategory!.id);
+        widget.taskToEdit?.id,
+        _titleController.text,
+        finalStartTime,
+        finalEndTime,
+        _selectedCategory!.id,
+      );
       Get.back(); // Tutup dialog tambah tugas
     } else {
-      Get.snackbar('Error', 'Harap lengkapi semua field.',
-          backgroundColor: Colors.red, colorText: Colors.white);
+      Get.snackbar(
+        'Error',
+        'Harap lengkapi semua field.',
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
     }
   }
 
@@ -222,17 +235,30 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                     value!.isEmpty ? 'Keterangan tidak boleh kosong' : null,
               ),
               SizedBox(height: 16),
+              // --- Pemilih Tanggal ---
+              TextFormField(
+                controller: _dateController,
+                decoration: InputDecoration(
+                  labelText: 'Tanggal',
+                  suffixIcon: Icon(Icons.calendar_today),
+                ),
+                readOnly: true,
+                onTap: _pickDate,
+                validator: (value) =>
+                    value!.isEmpty ? 'Tanggal wajib diisi' : null,
+              ),
               Row(
                 children: [
                   Expanded(
                     child: TextFormField(
                       controller: _startTimeController,
                       decoration: InputDecoration(
-                          labelText: 'Jam Mulai', suffixIcon: Icon(Icons.access_time)),
+                        labelText: 'Jam Mulai',
+                        suffixIcon: Icon(Icons.access_time),
+                      ),
                       readOnly: true,
                       onTap: _pickStartTime,
-                      validator: (value) =>
-                          value!.isEmpty ? 'Wajib' : null,
+                      validator: (value) => value!.isEmpty ? 'Wajib' : null,
                     ),
                   ),
                   SizedBox(width: 10),
@@ -240,11 +266,12 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                     child: TextFormField(
                       controller: _endTimeController,
                       decoration: InputDecoration(
-                          labelText: 'Jam Selesai', suffixIcon: Icon(Icons.access_time)),
+                        labelText: 'Jam Selesai',
+                        suffixIcon: Icon(Icons.access_time),
+                      ),
                       readOnly: true,
                       onTap: _pickEndTime,
-                      validator: (value) =>
-                          value!.isEmpty ? 'Wajib' : null,
+                      validator: (value) => value!.isEmpty ? 'Wajib' : null,
                     ),
                   ),
                 ],
@@ -263,8 +290,11 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                             value: category,
                             child: Row(
                               children: [
-                                Icon(Icons.circle,
-                                    color: category.color, size: 16),
+                                Icon(
+                                  Icons.circle,
+                                  color: category.color,
+                                  size: 16,
+                                ),
                                 SizedBox(width: 8),
                                 Text(category.name),
                               ],
@@ -292,7 +322,9 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
       actions: [
         TextButton(onPressed: () => Get.back(), child: Text('Batal')),
         ElevatedButton(
-            onPressed: _submitTask, child: Text(isEditMode ? 'Update Tugas' : 'Simpan Tugas')),
+          onPressed: _submitTask,
+          child: Text(isEditMode ? 'Update Tugas' : 'Simpan Tugas'),
+        ),
       ],
     );
   }

@@ -1,13 +1,16 @@
 // lib/features/home/akun_controller.dart
+
+import 'dart:io'; // Untuk File
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:luarsekolah_app/service/user_service.dart';
-import 'package:intl/intl.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
-import 'dart:io';
+import 'package:intl/intl.dart'; // <-- Pastikan import ini ada
+import 'package:luarsekolah_app/service/user_service.dart';
 
 class AkunController extends GetxController {
   final UserService _userService = Get.find();
+  final _storage = GetStorage(); // Inisialisasi GetStorage untuk foto
 
   // Controllers untuk setiap field di form
   late TextEditingController nameC;
@@ -19,13 +22,13 @@ class AkunController extends GetxController {
   final statusPekerjaan = Rx<String?>(null);
 
   final isLoading = false.obs;
-  final isEditing = false.obs;
+  final isEditing = false.obs; // State mode edit
 
   // List untuk dropdown
   final listJenisKelamin = ['Laki-Laki', 'Perempuan'];
   final listPekerjaan = ['Pelajar', 'Mahasiswa', 'Presiden', 'Lainnya'];
 
-  // Getter untuk mengambil data profile image
+  // Getter untuk path foto
   String get currentProfileImagePath => _userService.profileImagePath.value;
 
   @override
@@ -36,10 +39,10 @@ class AkunController extends GetxController {
     tglLahirC = TextEditingController();
     alamatC = TextEditingController();
 
-    // Panggil fungsi untuk memuat data ke form
+    // Muat data profil saat controller dimulai
     loadDataToForm();
   }
-  
+
   void loadDataToForm() {
     // Ambil data dari UserService dan masukkan ke controllers
     nameC.text = _userService.name.value;
@@ -47,7 +50,7 @@ class AkunController extends GetxController {
     alamatC.text = _userService.alamat.value;
 
     // Set nilai awal dropdown (jika tidak kosong)
-   if (_userService.jenisKelamin.value.isNotEmpty) {
+    if (_userService.jenisKelamin.value.isNotEmpty) {
       jenisKelamin.value = _userService.jenisKelamin.value;
     } else {
       jenisKelamin.value = null; // Pastikan null jika kosong
@@ -79,13 +82,14 @@ class AkunController extends GetxController {
     }
   }
 
+  // --- LOGIC FOTO PROFIL ---
   Future<void> pickImage() async {
     final picker = ImagePicker();
     final pickedFile = await picker.pickImage(source: ImageSource.gallery);
 
     if (pickedFile != null) {
+      // Langsung simpan ke UserService
       await _userService.saveProfileImage(pickedFile.path);
-      Get.snackbar("Berhasil", "Foto profil berhasil diperbarui.");
     }
   }
 
@@ -108,12 +112,15 @@ class AkunController extends GetxController {
         ],
       ),
     );
+
     if (confirm == true) {
-      await _userService.deleteProfileImage();
+      await _userService.deleteProfileImage(); // Panggil service
       Get.snackbar("Berhasil", "Foto profil berhasil dihapus.");
     }
   }
+  // --- END LOGIC FOTO PROFIL ---
 
+  // --- LOGIC DATE PICKER ---
   Future<void> selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -127,12 +134,20 @@ class AkunController extends GetxController {
     if (picked != null) {
       // Format tanggal sesuai keinginan (contoh: 1 Januari 1945)
       tglLahirC.text = DateFormat('d MMMM yyyy', 'id_ID').format(picked);
-      // Atau format lain: DateFormat('yyyy-MM-dd').format(picked);
     }
   }
-  // --- END LOGIC DATE PICKER
+  // --- END LOGIC DATE PICKER ---
 
-// --- MODIFIKASI: Logic Simpan (dengan Konfirmasi) ---
+  // --- FUNGSI UNTUK TOMBOL "EDIT" ---
+  void toggleEditMode() {
+    if (!isEditing.value) {
+      // Saat mengklik 'Edit', kita muat data terbaru (jika ada) ke form
+      loadDataToForm();
+      isEditing.value = true;
+    }
+  }
+
+  // --- FUNGSI UNTUK TOMBOL "SIMPAN" ---
   Future<void> saveProfile() async {
     // 1. Tampilkan dialog konfirmasi "Ya/Tidak"
     final bool? confirm = await Get.dialog<bool>(
@@ -153,7 +168,7 @@ class AkunController extends GetxController {
       ),
     );
 
-    // 2. Jika user menekan "Tidak" atau menutup dialog, hentikan fungsi
+    // 2. Jika user menekan "Tidak", hentikan fungsi
     if (confirm != true) return;
 
     // 3. Jika "Ya", lanjutkan proses simpan
@@ -181,7 +196,10 @@ class AkunController extends GetxController {
           children: [
             Icon(Icons.check_circle, color: Colors.white),
             SizedBox(width: 8),
-            Text("Data berhasil disimpan", style: TextStyle(color: Colors.white)),
+            Text(
+              "Data berhasil disimpan",
+              style: TextStyle(color: Colors.white),
+            ),
           ],
         ),
         backgroundColor: Colors.teal,
@@ -194,15 +212,6 @@ class AkunController extends GetxController {
       Get.snackbar("Error", "Gagal menyimpan data: $e");
     } finally {
       isLoading.value = false;
-    }
-  }
-
-  // --- BARU: Fungsi untuk tombol "Edit" ---
-  void toggleEditMode() {
-    if (!isEditing.value) {
-      // Saat mengklik 'Edit', kita muat data terbaru (jika ada) ke form
-      loadDataToForm();
-      isEditing.value = true;
     }
   }
 }
