@@ -2,8 +2,9 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:luarsekolah_app/features/home/add_class/add_class_controller.dart';
-import 'package:luarsekolah_app/models/class_category_model.dart';
+import 'package:flutter/services.dart';
 
 class AddClassPage extends GetView<AddClassController> {
   const AddClassPage({Key? key}) : super(key: key);
@@ -40,9 +41,18 @@ class AddClassPage extends GetView<AddClassController> {
               label: 'Harga Kelas',
               hint: 'e.g 1.000.000',
               keyboardType: TextInputType.number,
+              inputFormatters: [CurrencyInputFormatter()],
             ),
             SizedBox(height: 16),
-            _buildCategoryDropdown(),
+            _buildTextFormField(
+              // <-- TAMBAHKAN FIELD INI
+              controller: controller.ratingC,
+              label: 'Rating Kelas',
+              hint: 'e.g 4.5',
+              keyboardType: TextInputType.numberWithOptions(decimal: true),
+            ),
+            SizedBox(height: 16),
+            _buildCategorySelector(),
             SizedBox(height: 16),
             _buildImagePicker(),
             SizedBox(height: 32),
@@ -60,10 +70,12 @@ class AddClassPage extends GetView<AddClassController> {
     required String label,
     String? hint,
     TextInputType keyboardType = TextInputType.text,
+    List<TextInputFormatter>? inputFormatters,
   }) {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
@@ -72,47 +84,50 @@ class AddClassPage extends GetView<AddClassController> {
     );
   }
 
-  Widget _buildCategoryDropdown() {
-    return Obx(
-      () => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Kategori Kelas', style: TextStyle(fontSize: 16)),
-          SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: DropdownButtonFormField<ClassCategoryModel>(
-                  value: controller.selectedCategory.value,
-                  items: controller.classService.categories.map((category) {
-                    return DropdownMenuItem(
-                      value: category,
-                      child: Row(
-                        children: [
-                          Icon(Icons.circle, color: category.color, size: 16),
-                          SizedBox(width: 8),
-                          Text(category.name),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                  onChanged: controller.onCategoryChanged,
-                  decoration: InputDecoration(
-                    hintText: 'Pilih Kategori',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+  Widget _buildCategorySelector() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('Kategori Kelas (Bisa > 1)', style: TextStyle(fontSize: 16)),
+            IconButton(
+              icon: Icon(Icons.add, color: Colors.blue),
+              onPressed: controller.showAddCategoryDialog,
+            ),
+          ],
+        ),
+        SizedBox(height: 8),
+        // Gunakan Obx agar me-refresh saat kategori baru ditambah
+        Obx(
+          () => Wrap(
+            spacing: 8.0,
+            runSpacing: 4.0,
+            children: controller.classService.categories.map((category) {
+              // Gunakan Obx lagi agar chip bisa di-update
+              return Obx(() {
+                final isSelected = controller.selectedCategories.contains(
+                  category,
+                );
+                return FilterChip(
+                  label: Text(category.name),
+                  selected: isSelected,
+                  onSelected: (selected) {
+                    controller.toggleCategorySelection(category);
+                  },
+                  backgroundColor: category.color.withOpacity(0.2),
+                  selectedColor: category.color.withOpacity(0.8),
+                  labelStyle: TextStyle(
+                    color: isSelected ? Colors.white : Colors.black,
                   ),
-                ),
-              ),
-              IconButton(
-                icon: Icon(Icons.add, color: Colors.blue),
-                onPressed: controller.showAddCategoryDialog,
-              ),
-            ],
+                  checkmarkColor: Colors.white,
+                );
+              });
+            }).toList(),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -198,6 +213,43 @@ class AddClassPage extends GetView<AddClassController> {
         ),
         child: Text('Kembali'),
       ),
+    );
+  }
+}
+
+// --- CLASS UNTUK FORMATTER MATA UANG ---
+class CurrencyInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    if (newValue.text.isEmpty) {
+      return newValue.copyWith(text: '');
+    }
+
+    // 1. Hapus semua karakter non-digit
+    String newText = newValue.text.replaceAll(RegExp(r'[\D]'), '');
+
+    if (newText.isEmpty) {
+      return TextEditingValue.empty;
+    }
+
+    // 2. Ubah ke angka
+    double value = double.parse(newText);
+
+    // 3. Format pakai 'intl'
+    final formatter = NumberFormat.currency(
+      locale: 'id_ID',
+      symbol: 'Rp ',
+      decimalDigits: 0, // Tidak pakai desimal
+    );
+    String formattedText = formatter.format(value);
+
+    // 4. Setel posisi kursor ke akhir
+    return newValue.copyWith(
+      text: formattedText,
+      selection: TextSelection.collapsed(offset: formattedText.length),
     );
   }
 }
