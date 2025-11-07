@@ -2,7 +2,7 @@
 
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'dart:io';
+import 'package:flutter/material.dart';
 
 class UserService extends GetxService {
   final _storage = GetStorage(); // Inisialisasi GetStorage
@@ -16,6 +16,7 @@ class UserService extends GetxService {
   final statusPekerjaan = ''.obs;
   final alamat = ''.obs;
   final profileImagePath = ''.obs;
+  final myClassProgress = <String, double>{}.obs; // id kelas : progress
 
   @override
   void onInit() {
@@ -32,6 +33,47 @@ class UserService extends GetxService {
     statusPekerjaan.value = _storage.read('statusPekerjaan') ?? '';
     alamat.value = _storage.read('alamat') ?? '';
     profileImagePath.value = _storage.read('profile_image_path') ?? '';
+    // Muat data myClassProgress jika ada
+    final storedMap =
+        _storage.read<Map<String, dynamic>>('myClassProgress') ?? {};
+    myClassProgress.value = storedMap.map(
+      (key, value) => MapEntry(key, (value as num).toDouble()),
+    );
+  }
+
+  Future<void> _saveProgressToStorage() async {
+    await _storage.write('myClassProgress', myClassProgress);
+  }
+
+  // --- BARU: Fungsi untuk "Membeli" Kelas ---
+  Future<void> buyClass(String classId) async {
+    if (myClassProgress.containsKey(classId)) {
+      // Jika sudah punya
+      Get.snackbar(
+        "Gagal",
+        "Anda sudah memiliki kelas ini.",
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    } else {
+      // Tambahkan ke map dengan progres 0.0
+      myClassProgress[classId] = 0.0;
+      await _saveProgressToStorage();
+      Get.snackbar(
+        "Berhasil!",
+        "Kelas berhasil ditambahkan ke Kelasku.",
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+      );
+    }
+  }
+
+  // --- BARU: Fungsi untuk Update Progres (dari slider) ---
+  Future<void> updateProgress(String classId, double newProgress) async {
+    if (myClassProgress.containsKey(classId)) {
+      myClassProgress[classId] = newProgress;
+      await _saveProgressToStorage();
+    }
   }
 
   // Fungsi untuk menyimpan data dari Halaman Akun
@@ -73,11 +115,13 @@ class UserService extends GetxService {
     profileImagePath.value = path;
     await _storage.write('profile_image_path', path);
   }
+
   // Fungsi untuk delete path gambar profil
   Future<void> deleteProfileImagePath() async {
     profileImagePath.value = '';
     await _storage.remove('profile_image_path');
   }
+
   Future<void> saveProfileImage(String path) async {
     profileImagePath.value = path;
     await _storage.write('profileImagePath', path);

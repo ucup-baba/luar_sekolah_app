@@ -55,8 +55,9 @@ class ClassService extends GetxService {
   Future<void> addClass({
     required String name,
     required String price,
-    required String categoryId,
+    required List<String> categoryIds,
     required File imageFile,
+    required double rating,
   }) async {
     // Di aplikasi nyata, Anda akan meng-upload ke server.
     // Di sini kita hanya menyimpannya secara lokal.
@@ -64,8 +65,9 @@ class ClassService extends GetxService {
       id: _uuid.v4(),
       name: name,
       price: price,
-      categoryId: categoryId,
-      thumbnailPath: imageFile.path, // Simpan path-nya
+      categoryIds: categoryIds,
+      thumbnailPath: imageFile.path,
+      rating: rating,
     );
     classes.add(newClass);
     _saveClassesToStorage();
@@ -76,8 +78,10 @@ class ClassService extends GetxService {
     required String id,
     required String name,
     required String price,
-    required String categoryId,
-    File? imageFile, // Opsional: null jika gambar tidak diubah
+    required List<String> categoryIds,
+    File? imageFile,
+    required double rating,
+    // Opsional: null jika gambar tidak diubah
   }) async {
     final index = classes.indexWhere((c) => c.id == id);
     if (index != -1) {
@@ -93,8 +97,9 @@ class ClassService extends GetxService {
         id: id,
         name: name,
         price: price,
-        categoryId: categoryId,
+        categoryIds: categoryIds,
         thumbnailPath: thumbnailPath,
+        rating: rating,
       );
 
       classes[index] = updatedClass;

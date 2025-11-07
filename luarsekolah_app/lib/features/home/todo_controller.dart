@@ -1,5 +1,5 @@
 // lib/features/home/todo_controller.dart
-import 'package:flutter/material.dart';
+
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:luarsekolah_app/models/task_model.dart';
@@ -13,7 +13,7 @@ class TodoController extends GetxController {
 
   // ----- STATE UI -----
   final selectedDate = DateTime.now().obs;
-  
+
   // ----- STATE SUMMARY -----
   final completedToday = 0.obs;
   final totalToday = 0.obs;
@@ -22,9 +22,10 @@ class TodoController extends GetxController {
   // ----- STATE LIST TUGAS -----
   // Ini adalah daftar tugas yang sudah difilter berdasarkan tanggal
   final filteredTasks = <TaskModel>[].obs;
-  
+
   // Getter untuk tanggal yang diformat
-  String get formattedTodayDate => DateFormat('d MMMM, yyyy', 'id_ID').format(DateTime.now());
+  String get formattedTodayDate =>
+      DateFormat('d MMMM, yyyy', 'id_ID').format(DateTime.now());
 
   @override
   void onInit() {
@@ -70,34 +71,39 @@ class TodoController extends GetxController {
           taskDate.month == selected.month &&
           taskDate.year == selected.year;
     }).toList();
-    
+
     // Urutkan berdasarkan jam
     filtered.sort((a, b) => a.startTime.compareTo(b.startTime));
     filteredTasks.value = filtered;
   }
 
   // --- AKSI ---
-  void showAddTaskDialog({TaskModel? taskToEdit}) { // <-- Terima task opsional
-    Get.dialog(AddTaskDialog(
-      taskToEdit: taskToEdit, // <-- Kirim task ke dialog
-      onTaskSaved: (id, title, startTime, endTime, categoryId) {
-        if (id == null) {
-          // Jika ID null, ini adalah TUGAS BARU
-          todoService.addTask(
+  void showAddTaskDialog({TaskModel? taskToEdit}) {
+    // <-- Terima task opsional
+    Get.dialog(
+      AddTaskDialog(
+        taskToEdit: taskToEdit, // <-- Kirim task ke dialog
+        onTaskSaved: (id, title, startTime, endTime, categoryId) {
+          if (id == null) {
+            // Jika ID null, ini adalah TUGAS BARU
+            todoService.addTask(
               title: title,
               startTime: startTime,
               endTime: endTime,
-              categoryId: categoryId);
-        } else {
-          // Jika ID ada, ini adalah EDIT
-          todoService.editTask(
+              categoryId: categoryId,
+            );
+          } else {
+            // Jika ID ada, ini adalah EDIT
+            todoService.editTask(
               id: id,
               title: title,
               startTime: startTime,
               endTime: endTime,
-              categoryId: categoryId);
-        }
-      },
-    ));
+              categoryId: categoryId,
+            );
+          }
+        },
+      ),
+    );
   }
 }

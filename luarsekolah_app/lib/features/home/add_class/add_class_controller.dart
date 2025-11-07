@@ -14,9 +14,10 @@ class AddClassController extends GetxController {
   // Form Controllers
   late TextEditingController nameC;
   late TextEditingController priceC;
+  late TextEditingController ratingC;
 
   // State
-  final selectedCategory = Rx<ClassCategoryModel?>(null);
+  final selectedCategories = <ClassCategoryModel>[].obs;
   final thumbnailImage = Rx<File?>(null);
   final isLoading = false.obs;
 
@@ -33,6 +34,7 @@ class AddClassController extends GetxController {
     super.onInit();
     nameC = TextEditingController();
     priceC = TextEditingController();
+    ratingC = TextEditingController();
 
     // Cek jika ini mode edit (dari argumen)
     if (Get.arguments != null && Get.arguments is ClassModel) {
@@ -42,14 +44,15 @@ class AddClassController extends GetxController {
       // Isi form dengan data yang ada
       nameC.text = _editingClass!.name;
       priceC.text = _editingClass!.price;
-      selectedCategory.value = classService.getCategoryById(
-        _editingClass!.categoryId,
-      );
+      ratingC.text = _editingClass!.rating.toString();
+      selectedCategories.value = _editingClass!.categoryIds
+          .map((id) => classService.getCategoryById(id))
+          .toList();
       // (Gambar akan ditampilkan di UI)
     } else {
       // Mode Tambah: Set kategori default jika ada
       if (classService.categories.isNotEmpty) {
-        selectedCategory.value = classService.categories.first;
+        selectedCategories.add(classService.categories.first);
       }
     }
   }
@@ -58,6 +61,7 @@ class AddClassController extends GetxController {
   void onClose() {
     nameC.dispose();
     priceC.dispose();
+    ratingC.dispose();
     super.onClose();
   }
 
@@ -69,19 +73,22 @@ class AddClassController extends GetxController {
     }
   }
 
-  void onCategoryChanged(ClassCategoryModel? value) {
-    if (value != null) {
-      selectedCategory.value = value;
+  void toggleCategorySelection(ClassCategoryModel category) {
+    if (selectedCategories.contains(category)) {
+      selectedCategories.remove(category);
+    } else {
+      selectedCategories.add(category);
     }
   }
 
   Future<void> saveClass() async {
     if (nameC.text.isEmpty ||
         priceC.text.isEmpty ||
-        selectedCategory.value == null) {
+        ratingC.text.isEmpty ||
+        selectedCategories.isEmpty) {
       Get.snackbar(
         'Error',
-        'Nama, Harga, dan Kategori wajib diisi.',
+        'Nama, Harga, Rating, dan minimal 1Kategori wajib diisi.',
         backgroundColor: Colors.red,
         colorText: Colors.white,
       );
@@ -101,14 +108,20 @@ class AddClassController extends GetxController {
 
     isLoading.value = true;
 
+    final double rating = double.tryParse(ratingC.text) ?? 0.0;
+
     try {
+      final List<String> categoryIds = selectedCategories
+          .map((c) => c.id)
+          .toList();
       if (isEditMode.value) {
         // --- PROSES EDIT ---
         await classService.editClass(
           id: _editingClass!.id,
           name: nameC.text,
           price: priceC.text,
-          categoryId: selectedCategory.value!.id,
+          rating: rating,
+          categoryIds: categoryIds,
           imageFile: thumbnailImage.value, // Kirim null jika gambar tdk diganti
         );
       } else {
@@ -116,7 +129,8 @@ class AddClassController extends GetxController {
         await classService.addClass(
           name: nameC.text,
           price: priceC.text,
-          categoryId: selectedCategory.value!.id,
+          rating: rating,
+          categoryIds: categoryIds,
           imageFile: thumbnailImage.value!, // Pasti ada krn sudah divalidasi
         );
       }
@@ -172,7 +186,7 @@ class AddClassController extends GetxController {
                 );
                 Get.back();
                 // Set kategori baru sebagai yg terpilih
-                selectedCategory.value = classService.categories.last;
+                selectedCategories.add(classService.categories.last);
               }
             },
             child: Text('Simpan'),

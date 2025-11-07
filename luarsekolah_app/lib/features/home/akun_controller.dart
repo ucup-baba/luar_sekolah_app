@@ -10,7 +10,8 @@ import 'package:luarsekolah_app/service/user_service.dart';
 
 class AkunController extends GetxController {
   final UserService _userService = Get.find();
-  final _storage = GetStorage(); // Inisialisasi GetStorage untuk foto
+  // Inisialisasi GetStorage untuk foto
+  final _storage = GetStorage();
 
   // Controllers untuk setiap field di form
   late TextEditingController nameC;

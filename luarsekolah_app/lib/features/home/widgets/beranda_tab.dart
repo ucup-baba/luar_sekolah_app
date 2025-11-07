@@ -1,18 +1,33 @@
+// lib/features/home/widgets/beranda_tab.dart
+
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:carousel_slider_plus/carousel_slider_plus.dart';
 import 'package:get/get.dart';
-import '../../../service/user_service.dart';
-import 'dart:io';
-import 'package:luarsekolah_app/models/class_model.dart'; // <-- 2. IMPORT
-import 'package:luarsekolah_app/models/class_category_model.dart'; // <-- 2. IMPORT
+import 'package:luarsekolah_app/models/class_model.dart';
+import 'package:luarsekolah_app/models/class_category_model.dart';
 import 'package:luarsekolah_app/service/class_service.dart';
+import 'package:luarsekolah_app/service/user_service.dart';
 
-class BerandaTab extends StatelessWidget {
+// --- 1. UBAH JADI STATEFULWIDGET ---
+class BerandaTab extends StatefulWidget {
   const BerandaTab({Key? key}) : super(key: key);
 
   @override
+  State<BerandaTab> createState() => _BerandaTabState();
+}
+
+// --- 2. BUAT KELAS STATE ---
+class _BerandaTabState extends State<BerandaTab> {
+  // --- 3. TAMBAHKAN STATE LOKAL ---
+  String? _selectedClassId;
+
+  // Ambil service di sini
+  final UserService userService = Get.find();
+  final ClassService classService = Get.find();
+
+  @override
   Widget build(BuildContext context) {
-    final UserService userService = Get.find<UserService>();
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -41,7 +56,7 @@ class BerandaTab extends StatelessWidget {
                 ),
                 Obx(
                   () => Text(
-                    '${userService.name.value} 👋', // Ambil nama dari service
+                    '${userService.name.value} 👋',
                     style: TextStyle(
                       color: Colors.black87,
                       fontSize: 16,
@@ -103,6 +118,8 @@ class BerandaTab extends StatelessWidget {
     );
   }
 
+  // --- SEMUA FUNGSI HELPER HARUS ADA DI DALAM '_BerandaTabState' ---
+
   Widget _buildBannerSlider() {
     return CarouselSlider(
       options: CarouselOptions(
@@ -115,7 +132,6 @@ class BerandaTab extends StatelessWidget {
       items:
           [
             'https://luarsekolah.com/_next/image?url=https%3A%2F%2Ffile.luarsekolah.com%2Fstorage%2Flive%2Fblog%2F546-68b7f48747167.png&w=1920&q=75',
-            // sambung lagi biar gak monoton
             'https://luarsekolah.com/_next/image?url=https%3A%2F%2Ffile.luarsekolah.com%2Fstorage%2Flive%2Fblog%2F533-6878b37423b0b.png&w=1920&q=75',
             'https://luarsekolah.com/_next/image?url=https%3A%2F%2Ffile.luarsekolah.com%2Fstorage%2Flive%2Fblog%2F530-685ba6011bf2f.png&w=1920&q=75',
           ].map((i) {
@@ -222,100 +238,169 @@ class BerandaTab extends StatelessWidget {
   }
 
   Widget _buildPopularClassList() {
-    final ClassService classService = Get.find();
-
     return Container(
-      height: 220, // Sesuaikan tinggi
+      height: 360, // Pastikan tinggi muat untuk tombol
       child: Obx(
         () => ListView.builder(
           scrollDirection: Axis.horizontal,
           padding: EdgeInsets.symmetric(horizontal: 16.0),
-          itemCount: classService.classes.length, // Ambil dari service
+          itemCount: classService.classes.length,
           itemBuilder: (context, index) {
             final kelas = classService.classes[index];
-            final kategori = classService.getCategoryById(kelas.categoryId);
-            return _buildClassCard(kelas, kategori); // Kirim model
+            final kategoris = kelas.categoryIds
+                .map((id) => classService.getCategoryById(id))
+                .toList();
+            return _buildClassCard(kelas, kategoris);
           },
         ),
       ),
     );
   }
 
-  Widget _buildClassCard(ClassModel kelas, ClassCategoryModel kategori) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Container(
-        width: 220,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(12),
-              ),
-              child: Image.file(
-                File(kelas.thumbnailPath), // Ambil path dari model
-                height: 100,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
-                    Container(height: 100, color: Colors.grey[200]),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    kelas.name, // Ambil nama dari model
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+  Widget _buildClassCard(ClassModel kelas, List<ClassCategoryModel> kategoris) {
+    // Cek apakah kartu ini yang sedang dipilih
+    final bool isSelected = _selectedClassId == kelas.id;
+
+    return GestureDetector(
+      onTap: () {
+        // Panggil setState agar UI di-build ulang
+        setState(() {
+          if (isSelected) {
+            _selectedClassId = null; // Jika diklik lagi, tutup
+          } else {
+            _selectedClassId = kelas.id; // Pilih kartu ini
+          }
+        });
+      },
+      child: Card(
+        elevation: 3,
+        shadowColor: Colors.grey.withOpacity(0.3),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        child: Container(
+          width: 250,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(12),
+                ),
+                child: Image.file(
+                  File(kelas.thumbnailPath),
+                  height: 140,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    height: 140,
+                    color: Colors.grey[200],
+                    child: Icon(Icons.broken_image_outlined),
                   ),
-                  SizedBox(height: 5),
-                  Row(children: [_buildTag(kategori.name, kategori.color)]),
-                  SizedBox(height: 5),
-                  Row(
-                    children: [
-                      // (Kita belum punya rating di model, bisa ditambah nanti)
-                      // Icon(Icons.star, color: Colors.amber, size: 16),
-                      // Text(rating, style: TextStyle(fontSize: 12)),
-                      Spacer(),
-                      Text(
-                        kelas.price, // Ambil harga dari model
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(12.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: kategoris.map((kat) {
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 5.0),
+                          child: _buildTag(kat.name, kat.color),
+                        );
+                      }).toList(),
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      kelas.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    _buildStarRating(kelas.rating),
+                    SizedBox(height: 8),
+                    Text(
+                      kelas.price,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+
+                    SizedBox(height: 10),
+                    // Hanya tampilkan tombol jika kartu ini 'isSelected'
+                    if (isSelected)
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            userService.buyClass(kelas.id);
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.blue[700],
+                            foregroundColor: Colors.white,
+                          ),
+                          child: Text('Beli Kelas Ini'),
                         ),
                       ),
-                    ],
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
+  // Helper untuk Tag (Kategori)
   Widget _buildTag(String text, Color color) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.2),
-        borderRadius: BorderRadius.circular(4),
+        color: color.withOpacity(0.15), // Latar transparan
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 10,
-          color: color,
+          fontSize: 12,
+          color: color.withOpacity(1.0), // Teks berwarna
           fontWeight: FontWeight.bold,
         ),
       ),
+    );
+  }
+
+  // Helper untuk Rating Bintang
+  Widget _buildStarRating(double rating) {
+    return Row(
+      children: [
+        Text(
+          rating.toString(),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 14,
+            color: Colors.orange[800],
+          ),
+        ),
+        SizedBox(width: 4),
+        ...List.generate(5, (index) {
+          return Icon(
+            index < rating.floor()
+                ? Icons.star
+                : index < rating
+                ? Icons.star_half
+                : Icons.star_border,
+            color: Colors.orange[400],
+            size: 18,
+          );
+        }),
+      ],
     );
   }
 }

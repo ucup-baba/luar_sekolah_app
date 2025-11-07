@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 import 'package:luarsekolah_app/features/home/kelas_controller.dart';
 import 'package:luarsekolah_app/models/class_model.dart';
 import 'package:luarsekolah_app/models/class_category_model.dart';
-import 'package:luarsekolah_app/service/class_service.dart';
 
 class KelasTab extends GetView<KelasController> {
   const KelasTab({Key? key}) : super(key: key);
@@ -13,7 +12,6 @@ class KelasTab extends GetView<KelasController> {
   @override
   Widget build(BuildContext context) {
     // Kita panggil ClassService di sini untuk mendapatkan list-nya
-    final ClassService classService = Get.find();
 
     return DefaultTabController(
       length: 3, // <-- 2. TENTUKAN JUMLAH TAB ANDA (ADA 3)
@@ -27,7 +25,7 @@ class KelasTab extends GetView<KelasController> {
             tabs: [
               Tab(text: 'Kelas Terpopuler'),
               Tab(text: 'Kelas SPL'),
-              Tab(text: 'Kela...'),
+              Tab(text: 'Kelas Lainnya'),
             ],
             labelColor: Colors.teal[700],
             indicatorColor: Colors.teal[700],
@@ -69,10 +67,10 @@ class KelasTab extends GetView<KelasController> {
               itemCount: controller.classService.classes.length,
               itemBuilder: (context, index) {
                 final kelas = controller.classService.classes[index];
-                final kategori = controller.classService.getCategoryById(
-                  kelas.categoryId,
-                );
-                return _buildClassCard(kelas, kategori, context);
+                final kategoris = kelas.categoryIds
+                    .map((id) => controller.classService.getCategoryById(id))
+                    .toList();
+                return _buildClassCard(kelas, kategoris, context);
               },
             ),
           ),
@@ -83,7 +81,7 @@ class KelasTab extends GetView<KelasController> {
 
   Widget _buildClassCard(
     ClassModel kelas,
-    ClassCategoryModel kategori,
+    List<ClassCategoryModel> kategoris,
     BuildContext context,
   ) {
     return Card(
@@ -118,10 +116,12 @@ class KelasTab extends GetView<KelasController> {
                   ),
                   SizedBox(height: 8),
                   Row(
-                    children: [
-                      _buildTag(kategori.name, kategori.color),
-                      // Anda bisa tambah tag SPL jika logic-nya ada
-                    ],
+                    children: kategoris.map((kat) {
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 5.0),
+                        child: _buildTag(kat.name, kat.color),
+                      );
+                    }).toList(),
                   ),
                   SizedBox(height: 8),
                   Text(

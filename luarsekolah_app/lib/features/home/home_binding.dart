@@ -4,6 +4,7 @@ import 'package:luarsekolah_app/features/home/akun_controller.dart'; // <-- 1. I
 import 'package:luarsekolah_app/features/home/home_controller.dart';
 import 'todo_controller.dart';
 import 'kelas_controller.dart';
+import 'kelasku_controller.dart';
 
 class HomeBinding extends Bindings {
   @override
@@ -12,5 +13,6 @@ class HomeBinding extends Bindings {
     Get.lazyPut<AkunController>(() => AkunController());
     Get.lazyPut<TodoController>(() => TodoController());
     Get.lazyPut<KelasController>(() => KelasController());
+    Get.lazyPut<KelaskuController>(() => KelaskuController());
   }
 }
