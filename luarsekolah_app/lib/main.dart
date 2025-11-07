@@ -6,7 +6,6 @@ import 'package:luarsekolah_app/app_pages.dart';
 // Import Service
 import 'package:luarsekolah_app/service/auth_service.dart';
 import 'package:luarsekolah_app/service/user_service.dart';
-import 'package:luarsekolah_app/service/todo_service.dart';
 import 'package:luarsekolah_app/service/class_service.dart';
 
 // Import Fitur-fitur
@@ -27,7 +26,6 @@ Future<void> main() async {
   await GetStorage.init(); // Inisialisasi GetStorage
   Get.put(AuthService());
   Get.put(UserService());
-  Get.put(TodoService());
   Get.put(ClassService());
 
   runApp(

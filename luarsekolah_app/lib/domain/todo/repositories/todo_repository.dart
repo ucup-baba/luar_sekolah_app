@@ -1,0 +1,39 @@
+// lib/domain/todo/repositories/todo_repository.dart
+import 'package:flutter/material.dart';
+import 'package:get/get.dart'; // Kita butuh GetX untuk RxList (state)
+import 'package:luarsekolah_app/domain/todo/entities/category_model.dart';
+import 'package:luarsekolah_app/domain/todo/entities/task_model.dart';
+
+abstract class TodoRepository {
+  // --- KONTRAK UNTUK STATE ---
+  // Kita butuh "aliran" data (Stream) dari List tugas dan kategori
+  RxList<TaskModel> getTasks();
+  RxList<CategoryModel> getCategories();
+
+  // --- KONTRAK UNTUK KATEGORI ---
+  Future<void> addCategory({required String name, required Color color});
+  CategoryModel getCategoryById(String id);
+
+  // --- KONTRAK UNTUK TUGAS ---
+  Future<void> addTask({
+    required String title,
+    required DateTime startTime,
+    required DateTime endTime,
+    required String categoryId,
+  });
+
+  Future<void> editTask({
+    required String id,
+    required String title,
+    required DateTime startTime,
+    required DateTime endTime,
+    required String categoryId,
+  });
+
+  Future<void> deleteTask(String id);
+  Future<void> toggleTaskCompleted(String id);
+
+  // --- KONTRAK UNTUK LOGIKA BISNIS ---
+  int getTasksCompletedToday();
+  int getTotalTasksToday();
+}

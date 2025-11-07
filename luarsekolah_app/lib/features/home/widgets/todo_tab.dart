@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:luarsekolah_app/features/home/todo_controller.dart';
-import 'package:luarsekolah_app/models/task_model.dart';
-import 'package:luarsekolah_app/models/category_model.dart';
-import 'package:luarsekolah_app/service/todo_service.dart';
+import 'package:luarsekolah_app/domain/todo/entities/task_model.dart';
+import 'package:luarsekolah_app/domain/todo/entities/category_model.dart';
 import 'package:table_calendar/table_calendar.dart';
+import 'package:luarsekolah_app/domain/todo/usecases/delete_task.dart';
+import 'package:luarsekolah_app/domain/todo/usecases/toggle_task_completed.dart';
+import 'package:luarsekolah_app/domain/todo/usecases/get_category_by_id.dart';
 
 class TodoTab extends GetView<TodoController> {
   const TodoTab({Key? key}) : super(key: key);
@@ -14,7 +16,9 @@ class TodoTab extends GetView<TodoController> {
   @override
   Widget build(BuildContext context) {
     // Kita panggil TodoService di sini juga untuk delete/toggle
-    final TodoService todoService = Get.find();
+    final DeleteTaskUseCase deleteTaskUseCase = Get.find();
+    final ToggleTaskCompletedUseCase toggleTaskCompletedUseCase = Get.find();
+    final GetCategoryByIdUseCase getCategoryByIdUseCase = Get.find();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -32,79 +36,100 @@ class TodoTab extends GetView<TodoController> {
           _buildCalendar(),
 
           // --- 3. Daftar Tugas ---
-         Expanded(
-            child: Obx(
-              () {
-                if (controller.filteredTasks.isEmpty) {
-                  return Center(child: Text('Tidak ada tugas untuk tanggal ini.'));
-                }
-                return ListView.builder(
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  itemCount: controller.filteredTasks.length,
-                  itemBuilder: (context, index) {
-                    final task = controller.filteredTasks[index];
-                    final category =
-                        todoService.getCategoryById(task.categoryId);
-                    
-                    // --- MODIFIKASI: Gunakan Dismissible ---
-                    return Dismissible(
-                      key: Key(task.id), // Kunci unik
-                      
-                      // Latar belakang (Geser Kiri -> Hapus)
-                      background: Container(
-                        color: Colors.red,
-                        alignment: Alignment.centerLeft,
-                        padding: EdgeInsets.only(left: 20),
-                        margin: EdgeInsets.only(bottom: 12),
-                        child: Icon(Icons.delete, color: Colors.white),
-                      ),
-                      
-                      // Latar belakang sekunder (Geser Kanan -> Selesai)
-                      secondaryBackground: Container(
-                        color: Colors.green,
-                        alignment: Alignment.centerRight,
-                        padding: EdgeInsets.only(right: 20),
-                        margin: EdgeInsets.only(bottom: 12),
-                        child: Icon(Icons.check, color: Colors.white),
-                      ),
-                      
-                      // Aksi saat digeser
-                      confirmDismiss: (direction) async {
-                        if (direction == DismissDirection.startToEnd) {
-                          // Geser Kanan (Selesai)
-                          todoService.toggleTaskCompleted(task.id);
-                          Get.snackbar('Selesai', 'Tugas ditandai selesai.', duration: Duration(seconds: 2));
-                          return false; // <-- Jangan hilangkan card saat toggle
-                        } else {
-                          // Geser Kiri (Hapus)
-                          // Tampilkan konfirmasi
-                          bool? confirm = await Get.dialog<bool>(
-                            AlertDialog(
-                              title: Text('Hapus Tugas'),
-                              content: Text('Anda yakin ingin menghapus tugas ini?'),
-                              actions: [
-                                TextButton(onPressed: () => Get.back(result: false), child: Text('Batal')),
-                                ElevatedButton(onPressed: () => Get.back(result: true), child: Text('Hapus'), style: ElevatedButton.styleFrom(backgroundColor: Colors.red)),
-                              ],
-                            )
-                          );
-                          return confirm ?? false; // Hapus jika confirm = true
-                        }
-                      },
-                      onDismissed: (direction) {
-                        if (direction == DismissDirection.endToStart) {
-                           todoService.deleteTask(task.id);
-                           Get.snackbar('Terhapus', 'Tugas berhasil dihapus.', duration: Duration(seconds: 2));
-                        }
-                      },
-                      
-                      // Kartu tugas
-                      child: _buildTaskCard(task, category, todoService),
-                    );
-                  },
+          Expanded(
+            child: Obx(() {
+              if (controller.filteredTasks.isEmpty) {
+                return Center(
+                  child: Text('Tidak ada tugas untuk tanggal ini.'),
                 );
               }
-            ),
+              return ListView.builder(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                itemCount: controller.filteredTasks.length,
+                itemBuilder: (context, index) {
+                  final task = controller.filteredTasks[index];
+                  final category = getCategoryByIdUseCase(task.categoryId);
+
+                  // --- MODIFIKASI: Gunakan Dismissible ---
+                  return Dismissible(
+                    key: Key(task.id), // Kunci unik
+                    // Latar belakang (Geser Kiri -> Hapus)
+                    background: Container(
+                      color: Colors.red,
+                      alignment: Alignment.centerLeft,
+                      padding: EdgeInsets.only(left: 20),
+                      margin: EdgeInsets.only(bottom: 12),
+                      child: Icon(Icons.delete, color: Colors.white),
+                    ),
+
+                    // Latar belakang sekunder (Geser Kanan -> Selesai)
+                    secondaryBackground: Container(
+                      color: Colors.green,
+                      alignment: Alignment.centerRight,
+                      padding: EdgeInsets.only(right: 20),
+                      margin: EdgeInsets.only(bottom: 12),
+                      child: Icon(Icons.check, color: Colors.white),
+                    ),
+
+                    // Aksi saat digeser
+                    confirmDismiss: (direction) async {
+                      if (direction == DismissDirection.startToEnd) {
+                        // Geser Kanan (Selesai)
+                        toggleTaskCompletedUseCase(task.id);
+                        Get.snackbar(
+                          'Selesai',
+                          'Tugas ditandai selesai.',
+                          duration: Duration(seconds: 2),
+                        );
+                        return false; // <-- Jangan hilangkan card saat toggle
+                      } else {
+                        // Geser Kiri (Hapus)
+                        // Tampilkan konfirmasi
+                        bool? confirm = await Get.dialog<bool>(
+                          AlertDialog(
+                            title: Text('Hapus Tugas'),
+                            content: Text(
+                              'Anda yakin ingin menghapus tugas ini?',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Get.back(result: false),
+                                child: Text('Batal'),
+                              ),
+                              ElevatedButton(
+                                onPressed: () => Get.back(result: true),
+                                child: Text('Hapus'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.red,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                        return confirm ?? false; // Hapus jika confirm = true
+                      }
+                    },
+                    onDismissed: (direction) {
+                      if (direction == DismissDirection.endToStart) {
+                        deleteTaskUseCase(task.id);
+                        Get.snackbar(
+                          'Terhapus',
+                          'Tugas berhasil dihapus.',
+                          duration: Duration(seconds: 2),
+                        );
+                      }
+                    },
+
+                    // Kartu tugas
+                    child: _buildTaskCard(
+                      task,
+                      category,
+                      toggleTaskCompletedUseCase,
+                    ),
+                  );
+                },
+              );
+            }),
           ),
         ],
       ),
@@ -126,9 +151,10 @@ class TodoTab extends GetView<TodoController> {
           Text(
             'Today',
             style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: Colors.white),
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
           ),
           SizedBox(height: 4),
           Text(
@@ -137,10 +163,12 @@ class TodoTab extends GetView<TodoController> {
           ),
           SizedBox(height: 12),
           // Summary (Sesuai permintaan)
-          Obx(() => Text(
-                '${controller.completedToday.value} dari ${controller.totalToday.value} tugas hari ini selesai',
-                style: TextStyle(fontSize: 14, color: Colors.white),
-              )),
+          Obx(
+            () => Text(
+              '${controller.completedToday.value} dari ${controller.totalToday.value} tugas hari ini selesai',
+              style: TextStyle(fontSize: 14, color: Colors.white),
+            ),
+          ),
           SizedBox(height: 8),
           // Progress Bar
           Obx(
@@ -189,9 +217,12 @@ class TodoTab extends GetView<TodoController> {
   }
 
   Widget _buildTaskCard(
-      TaskModel task, CategoryModel category, TodoService todoService) {
-        final String startTime = DateFormat('HH:mm').format(task.startTime);
-        final String endTime = DateFormat('HH:mm').format(task.endTime);
+    TaskModel task,
+    CategoryModel category,
+    ToggleTaskCompletedUseCase toggleTaskCompletedUseCase,
+  ) {
+    final String startTime = DateFormat('HH:mm').format(task.startTime);
+    final String endTime = DateFormat('HH:mm').format(task.endTime);
 
     return Card(
       elevation: 2,
@@ -204,17 +235,18 @@ class TodoTab extends GetView<TodoController> {
         // Checkbox
         leading: Checkbox(
           value: task.isCompleted,
-          onChanged: (value) => todoService.toggleTaskCompleted(task.id),
+          onChanged: (value) => toggleTaskCompletedUseCase(task.id),
           activeColor: Color(0xFF5667FD),
         ),
         // Judul & Kategori
         title: Text(
           task.title,
           style: TextStyle(
-              decoration: task.isCompleted
-                  ? TextDecoration.lineThrough
-                  : TextDecoration.none,
-              color: task.isCompleted ? Colors.grey : Colors.black),
+            decoration: task.isCompleted
+                ? TextDecoration.lineThrough
+                : TextDecoration.none,
+            color: task.isCompleted ? Colors.grey : Colors.black,
+          ),
         ),
 
         subtitle: Row(
@@ -241,14 +273,18 @@ class TodoTab extends GetView<TodoController> {
               '$startTime - $endTime', // <-- Tampilkan rentang waktu
               style: TextStyle(
                 fontSize: 12,
-                color: task.isCompleted ? Colors.grey : Colors.black87
+                color: task.isCompleted ? Colors.grey : Colors.black87,
               ),
             ),
             SizedBox(height: 4),
-            Icon(Icons.edit_note, color: Colors.grey[400], size: 18), // Ikon edit
+            Icon(
+              Icons.edit_note,
+              color: Colors.grey[400],
+              size: 18,
+            ), // Ikon edit
           ],
         ),
       ),
-    ); 
+    );
   }
-} 
+}

@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:luarsekolah_app/models/category_model.dart';
-import 'package:luarsekolah_app/service/todo_service.dart';
-import '../../../models/task_model.dart';
+import 'package:luarsekolah_app/domain/todo/entities/category_model.dart';
+import 'package:luarsekolah_app/domain/todo/usecases/add_category.dart';
+import 'package:luarsekolah_app/domain/todo/usecases/get_categories.dart';
+import '../../../domain/todo/entities/task_model.dart';
 
 // KODE YANG BENAR:
 class AddTaskDialog extends StatefulWidget {
@@ -28,7 +29,8 @@ class AddTaskDialog extends StatefulWidget {
 }
 
 class _AddTaskDialogState extends State<AddTaskDialog> {
-  final TodoService todoService = Get.find();
+  final GetCategoriesUseCase getCategoriesUseCase = Get.find();
+  final AddCategoryUseCase addCategoryUseCase = Get.find();
   final _formKey = GlobalKey<FormState>();
 
   // Form Controllers
@@ -64,11 +66,13 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
 
       _selectedEndTime = TimeOfDay.fromDateTime(task.endTime); // <-- BARU
 
-      _selectedCategory = todoService.getCategoryById(task.categoryId);
+      _selectedCategory =
+          getCategoriesUseCase() // Ganti
+              .firstWhere((c) => c.id == widget.taskToEdit!.categoryId);
     } else {
-      // Set kategori default jika mode TAMBAH
-      if (todoService.categories.isNotEmpty) {
-        _selectedCategory = todoService.categories.first;
+      if (getCategoriesUseCase().isNotEmpty) {
+        // Ganti
+        _selectedCategory = getCategoriesUseCase().first; // Ganti
       }
     }
   }
@@ -159,14 +163,15 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
           ElevatedButton(
             onPressed: () {
               if (_categoryNameController.text.isNotEmpty) {
-                todoService.addCategory(
+                // --- GANTI LOGIKA INI ---
+                addCategoryUseCase(
+                  // Ganti
                   name: _categoryNameController.text,
                   color: _newCategoryColor,
                 );
-                Get.back(); // Tutup dialog tambah kategori
+                Get.back();
                 setState(() {
-                  // Set kategori baru sebagai yang terpilih
-                  _selectedCategory = todoService.categories.last;
+                  _selectedCategory = getCategoriesUseCase().last; // Ganti
                 });
               }
             },
@@ -285,7 +290,8 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                     child: Obx(
                       () => DropdownButtonFormField<CategoryModel>(
                         value: _selectedCategory,
-                        items: todoService.categories.map((category) {
+                        items: getCategoriesUseCase().map((category) {
+                          // Ganti
                           return DropdownMenuItem(
                             value: category,
                             child: Row(

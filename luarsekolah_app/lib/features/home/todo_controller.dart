@@ -1,41 +1,72 @@
 // lib/features/home/todo_controller.dart
-
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:luarsekolah_app/models/task_model.dart';
-import 'package:luarsekolah_app/service/todo_service.dart';
-import 'package:luarsekolah_app/service/user_service.dart';
-import 'package:luarsekolah_app/features/home/widgets/dialog_add_task.dart'; // Kita akan buat ini
+import 'package:luarsekolah_app/domain/todo/entities/task_model.dart';
+import 'package:luarsekolah_app/domain/todo/entities/category_model.dart';
+// Import Use Cases
+import 'package:luarsekolah_app/domain/todo/usecases/add_category.dart';
+import 'package:luarsekolah_app/domain/todo/usecases/add_task.dart';
+import 'package:luarsekolah_app/domain/todo/usecases/delete_task.dart';
+import 'package:luarsekolah_app/domain/todo/usecases/edit_task.dart';
+import 'package:luarsekolah_app/domain/todo/usecases/get_categories.dart';
+import 'package:luarsekolah_app/domain/todo/usecases/get_category_by_id.dart';
+import 'package:luarsekolah_app/domain/todo/usecases/get_tasks.dart';
+import 'package:luarsekolah_app/domain/todo/usecases/get_tasks_completed_today.dart';
+import 'package:luarsekolah_app/domain/todo/usecases/get_total_tasks_today.dart';
+import 'package:luarsekolah_app/domain/todo/usecases/toggle_task_completed.dart';
+// Import UI
+import 'package:luarsekolah_app/features/home/widgets/dialog_add_task.dart';
 
 class TodoController extends GetxController {
-  final TodoService todoService = Get.find();
-  final UserService userService = Get.find();
+  // 1. Deklarasikan semua "Resep" (Use Cases) yang kita butuhkan
+  final GetTasksUseCase getTasksUseCase;
+  final GetCategoriesUseCase getCategoriesUseCase;
+  final AddTaskUseCase addTaskUseCase;
+  final EditTaskUseCase editTaskUseCase;
+  final DeleteTaskUseCase deleteTaskUseCase;
+  final ToggleTaskCompletedUseCase toggleTaskCompletedUseCase;
+  final GetTasksCompletedTodayUseCase getTasksCompletedTodayUseCase;
+  final GetTotalTasksTodayUseCase getTotalTasksTodayUseCase;
+  final GetCategoryByIdUseCase getCategoryByIdUseCase;
 
-  // ----- STATE UI -----
+  // 2. Buat konstruktor untuk menerima Use Cases (Dependency Injection)
+  TodoController({
+    required this.getTasksUseCase,
+    required this.getCategoriesUseCase,
+    required this.addTaskUseCase,
+    required this.editTaskUseCase,
+    required this.deleteTaskUseCase,
+    required this.toggleTaskCompletedUseCase,
+    required this.getTasksCompletedTodayUseCase,
+    required this.getTotalTasksTodayUseCase,
+    required this.getCategoryByIdUseCase,
+  });
+
+  // ----- STATE UI (Tetap Sama) -----
   final selectedDate = DateTime.now().obs;
-
-  // ----- STATE SUMMARY -----
   final completedToday = 0.obs;
   final totalToday = 0.obs;
   final progress = 0.0.obs;
-
-  // ----- STATE LIST TUGAS -----
-  // Ini adalah daftar tugas yang sudah difilter berdasarkan tanggal
   final filteredTasks = <TaskModel>[].obs;
-
-  // Getter untuk tanggal yang diformat
   String get formattedTodayDate =>
       DateFormat('d MMMM, yyyy', 'id_ID').format(DateTime.now());
+
+  // --- Ambil 'tasks' dan 'categories' dari Use Case ---
+  late final RxList<TaskModel> allTasks;
+  late final RxList<CategoryModel> allCategories;
 
   @override
   void onInit() {
     super.onInit();
-    // Inisialisasi listener
-    // 'ever' akan selalu berjalan setiap kali 'todoService.tasks' berubah
-    ever(todoService.tasks, (_) {
-      _updateAllData(); // Perbarui summary dan list
+    // 3. Panggil Use Case untuk mendapatkan 'tasks' dan 'categories'
+    allTasks = getTasksUseCase();
+    allCategories = getCategoriesUseCase();
+
+    // 4. Dengarkan perubahan pada 'allTasks'
+    ever(allTasks, (_) {
+      _updateAllData();
     });
-    // Panggil sekali saat inisialisasi
     _updateAllData();
   }
 
@@ -44,10 +75,10 @@ class TodoController extends GetxController {
     _filterTasksForSelectedDate();
   }
 
-  // --- LOGIKA SUMMARY ---
   void _updateSummary() {
-    completedToday.value = todoService.getTasksCompletedToday();
-    totalToday.value = todoService.getTotalTasksToday();
+    // 5. Panggil Use Case untuk logika bisnis
+    completedToday.value = getTasksCompletedTodayUseCase();
+    totalToday.value = getTotalTasksTodayUseCase();
     if (totalToday.value == 0) {
       progress.value = 0.0;
     } else {
@@ -55,46 +86,38 @@ class TodoController extends GetxController {
     }
   }
 
-  // --- LOGIKA FILTER TUGAS ---
   void changeSelectedDate(DateTime newDate) {
     selectedDate.value = newDate;
     _filterTasksForSelectedDate();
   }
 
   void _filterTasksForSelectedDate() {
-    final allTasks = todoService.tasks;
     final filtered = allTasks.where((task) {
       final taskDate = task.startTime;
       final selected = selectedDate.value;
-      // Filter berdasarkan hari, bulan, dan tahun
       return taskDate.day == selected.day &&
           taskDate.month == selected.month &&
           taskDate.year == selected.year;
     }).toList();
-
-    // Urutkan berdasarkan jam
     filtered.sort((a, b) => a.startTime.compareTo(b.startTime));
     filteredTasks.value = filtered;
   }
 
-  // --- AKSI ---
+  // 6. Panggil Use Case untuk Aksi
   void showAddTaskDialog({TaskModel? taskToEdit}) {
-    // <-- Terima task opsional
     Get.dialog(
       AddTaskDialog(
-        taskToEdit: taskToEdit, // <-- Kirim task ke dialog
+        taskToEdit: taskToEdit,
         onTaskSaved: (id, title, startTime, endTime, categoryId) {
           if (id == null) {
-            // Jika ID null, ini adalah TUGAS BARU
-            todoService.addTask(
+            addTaskUseCase(
               title: title,
               startTime: startTime,
               endTime: endTime,
               categoryId: categoryId,
             );
           } else {
-            // Jika ID ada, ini adalah EDIT
-            todoService.editTask(
+            editTaskUseCase(
               id: id,
               title: title,
               startTime: startTime,
