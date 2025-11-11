@@ -1,4 +1,4 @@
-import 'package:luarsekolah_app/domain/todo/repositories/todo_repository.dart';
+import 'package:luarsekolah_app/features/todo/domain/repositories/todo_repository.dart';
 
 class EditTaskUseCase {
   final TodoRepository repository;

@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:luarsekolah_app/domain/todo/entities/category_model.dart';
-import 'package:luarsekolah_app/domain/todo/usecases/add_category.dart';
-import 'package:luarsekolah_app/domain/todo/usecases/get_categories.dart';
-import '../../../domain/todo/entities/task_model.dart';
+import 'package:luarsekolah_app/features/todo/domain/entities/category_model.dart';
+import 'package:luarsekolah_app/features/todo/domain/usecases/add_category.dart';
+import 'package:luarsekolah_app/features/todo/domain/usecases/get_categories.dart';
+import '../../todo/domain/entities/task_model.dart';
 
 // KODE YANG BENAR:
 class AddTaskDialog extends StatefulWidget {

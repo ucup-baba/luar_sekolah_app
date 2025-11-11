@@ -1,8 +1,8 @@
 // lib/domain/todo/repositories/todo_repository.dart
 import 'package:flutter/material.dart';
 import 'package:get/get.dart'; // Kita butuh GetX untuk RxList (state)
-import 'package:luarsekolah_app/domain/todo/entities/category_model.dart';
-import 'package:luarsekolah_app/domain/todo/entities/task_model.dart';
+import 'package:luarsekolah_app/features/todo/domain/entities/category_model.dart';
+import 'package:luarsekolah_app/features/todo/domain/entities/task_model.dart';
 
 abstract class TodoRepository {
   // --- KONTRAK UNTUK STATE ---

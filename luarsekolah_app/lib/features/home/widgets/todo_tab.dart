@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:luarsekolah_app/features/home/todo_controller.dart';
-import 'package:luarsekolah_app/domain/todo/entities/task_model.dart';
-import 'package:luarsekolah_app/domain/todo/entities/category_model.dart';
+import 'package:luarsekolah_app/features/todo/domain/entities/task_model.dart';
+import 'package:luarsekolah_app/features/todo/domain/entities/category_model.dart';
 import 'package:table_calendar/table_calendar.dart';
-import 'package:luarsekolah_app/domain/todo/usecases/delete_task.dart';
-import 'package:luarsekolah_app/domain/todo/usecases/toggle_task_completed.dart';
-import 'package:luarsekolah_app/domain/todo/usecases/get_category_by_id.dart';
+import 'package:luarsekolah_app/features/todo/domain/usecases/delete_task.dart';
+import 'package:luarsekolah_app/features/todo/domain/usecases/toggle_task_completed.dart';
+import 'package:luarsekolah_app/features/todo/domain/usecases/get_category_by_id.dart';
 
 class TodoTab extends GetView<TodoController> {
   const TodoTab({Key? key}) : super(key: key);
