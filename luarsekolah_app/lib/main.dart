@@ -4,29 +4,23 @@ import 'package:get_storage/get_storage.dart';
 import 'package:luarsekolah_app/app_pages.dart';
 
 // Import Service
-import 'package:luarsekolah_app/service/auth_service.dart';
-import 'package:luarsekolah_app/service/user_service.dart';
-import 'package:luarsekolah_app/service/class_service.dart';
 
 // Import Fitur-fitur
-import 'package:luarsekolah_app/features/register/register_binding.dart';
-import 'package:luarsekolah_app/features/register/register_page.dart';
-import 'package:luarsekolah_app/features/verification/verification_binding.dart';
-import 'package:luarsekolah_app/features/verification/verification_page.dart';
-import 'package:luarsekolah_app/features/login/login_binding.dart';
-import 'package:luarsekolah_app/features/login/login_page.dart';
+import 'package:luarsekolah_app/features/register/presentation/register_binding.dart';
+import 'package:luarsekolah_app/features/register/presentation/screens/register_page.dart';
+import 'package:luarsekolah_app/features/verification/presentation/verification_binding.dart';
+import 'package:luarsekolah_app/features/verification/presentation/screens/verification_page.dart';
+import 'package:luarsekolah_app/features/login/presentation/login_binding.dart';
+import 'package:luarsekolah_app/features/login/presentation/screens/login_page.dart';
 // --- BARU: Import Home ---
-import 'package:luarsekolah_app/features/home/home_binding.dart';
-import 'package:luarsekolah_app/features/home/home_page.dart';
+import 'package:luarsekolah_app/features/home/presentation/home_binding.dart';
+import 'package:luarsekolah_app/features/home/presentation/screens/home_page.dart';
 
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await GetStorage.init(); // Inisialisasi GetStorage
-  Get.put(AuthService());
-  Get.put(UserService());
-  Get.put(ClassService());
 
   runApp(
     GetMaterialApp(
