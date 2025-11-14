@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "739756010873",
+    "project_id": "luarsekolah-project",
+    "storage_bucket": "luarsekolah-project.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:739756010873:android:3aa0e4a718390a84ae53a8",
+        "android_client_info": {
+          "package_name": "com.example.luarsekolah_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA3kh03FJgPxFX7597ry6g-U5KTmf-K1W4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
