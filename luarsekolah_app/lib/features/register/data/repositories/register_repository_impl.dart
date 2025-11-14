@@ -1,9 +1,9 @@
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:firebase_auth/firebase_auth.dart'; // <-- Import Firebase
 import 'package:luarsekolah_app/features/register/domain/repositories/register_repository.dart';
 
 class RegisterRepositoryImpl implements RegisterRepository {
-  final _storage = GetStorage();
+  // 1. Kita tidak perlu GetStorage, kita panggil Firebase
+  final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
 
   @override
   Future<void> register({
@@ -12,23 +12,29 @@ class RegisterRepositoryImpl implements RegisterRepository {
     required String whatsapp,
     required String password,
   }) async {
-    // Simulasi loading jaringan
-    await Future.delayed(Duration(seconds: 2));
+    // 2. Ganti logika lama dengan try-catch Firebase
+    try {
+      // 3. Buat user baru di Firebase
+      final userCredential = await _firebaseAuth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
 
-    // Simulasi validasi email duplikat
-    // (Kita cek apakah email yg disimpan sebelumnya sama)
-    String? registeredEmail = _storage.read('registered_email');
+      // 4. (Opsional) Simpan nama di profil Firebase
+      await userCredential.user?.updateDisplayName(name);
 
-    if (email == 'terpakai@mail.com' || email == registeredEmail) {
-      throw Exception('Email ini sudah terdaftar. Coba yang lain.');
+      print('Registrasi Firebase Berhasil: ${userCredential.user?.uid}');
+    } on FirebaseAuthException catch (e) {
+      // 5. Tangani error dari Firebase
+      if (e.code == 'weak-password') {
+        throw Exception('Password yang dimasukkan terlalu lemah.');
+      } else if (e.code == 'email-already-in-use') {
+        throw Exception('Email ini sudah terdaftar. Coba yang lain.');
+      } else {
+        throw Exception(e.message ?? 'Gagal melakukan registrasi.');
+      }
+    } catch (e) {
+      throw Exception(e.toString());
     }
-
-    // SIMPAN DATA KE LOCAL STORAGE (Pura-puranya Database Server)
-    // Data ini nanti akan dipakai oleh modul Login untuk verifikasi
-    await _storage.write('registered_email', email);
-    await _storage.write('registered_password', password);
-    await _storage.write('registered_name', name);
-
-    print('Registrasi Berhasil di Repository: $email');
   }
 }

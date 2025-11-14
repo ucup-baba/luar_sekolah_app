@@ -4,6 +4,8 @@ import 'package:get_storage/get_storage.dart';
 import 'package:luarsekolah_app/app_pages.dart';
 
 // Import Service
+import 'package:firebase_core/firebase_core.dart'; // <-- 1. Import
+import 'firebase_options.dart';
 
 // Import Fitur-fitur
 import 'package:luarsekolah_app/features/register/presentation/register_binding.dart';
@@ -21,6 +23,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await GetStorage.init(); // Inisialisasi GetStorage
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  ); // <-- 2. Inisialisasi Firebase
 
   runApp(
     GetMaterialApp(
