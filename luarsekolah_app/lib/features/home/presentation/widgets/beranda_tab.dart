@@ -10,6 +10,7 @@ import 'package:luarsekolah_app/features/profile/presentation/controllers/akun_c
 
 import 'package:luarsekolah_app/features/course/domain/usecases/get_classes.dart';
 import 'package:luarsekolah_app/features/course/domain/usecases/get_category_by_id.dart';
+import 'package:luarsekolah_app/features/profile/domain/usecases/enroll_in_course.dart';
 
 // --- 1. UBAH JADI STATEFULWIDGET ---
 class BerandaTab extends StatefulWidget {
@@ -26,6 +27,7 @@ class _BerandaTabState extends State<BerandaTab> {
 
   // Ambil service di sini
   final AkunController akunController = Get.find();
+  final EnrollInCourseUseCase enrollInCourse = Get.find();
 
   @override
   Widget build(BuildContext context) {
@@ -347,7 +349,7 @@ class _BerandaTabState extends State<BerandaTab> {
                         width: double.infinity,
                         child: ElevatedButton(
                           onPressed: () {
-                            userService.buyClass(kelas.id);
+                            enrollInCourse(kelas.id);
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.blue[700],

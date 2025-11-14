@@ -1,13 +1,19 @@
-// lib/features/home/widgets/progress_slider_dialog.dart
+// lib/features/home/presentation/widgets/progress_slider_dialog.dart
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+// Import model dari 'course'
 import 'package:luarsekolah_app/features/course/domain/entities/class_model.dart';
-import 'package:luarsekolah_app/service/user_service.dart';
+// Import Use Case dari 'profile'
+import 'package:luarsekolah_app/features/profile/domain/usecases/get_enrolled_courses.dart';
+import 'package:luarsekolah_app/features/profile/domain/usecases/update_course_progress.dart';
 
 class ProgressSliderDialog extends StatelessWidget {
   final ClassModel kelas;
-  // Kita ambil service-nya langsung
-  final UserService userService = Get.find();
+
+  // --- 1. GANTI SERVICE DENGAN USE CASE ---
+  final GetEnrolledCoursesUseCase getEnrolledCourses = Get.find();
+  final UpdateCourseProgressUseCase updateCourseProgress = Get.find();
+  // ---
 
   ProgressSliderDialog({Key? key, required this.kelas}) : super(key: key);
 
@@ -20,11 +26,11 @@ class ProgressSliderDialog extends StatelessWidget {
         children: [
           Text("Geser untuk menyesuaikan progres kelas:"),
           SizedBox(height: 20),
-
-          // Gunakan Obx agar slider & teks persen auto-update
           Obx(() {
-            // Ambil progres terbaru dari service
-            final progress = userService.myClassProgress[kelas.id] ?? 0.0;
+            // --- 2. GANTI CARA AMBIL DATA ---
+            final enrolledMap = getEnrolledCourses();
+            final progress = enrolledMap[kelas.id] ?? 0.0;
+            // ---
 
             return Column(
               children: [
@@ -36,12 +42,13 @@ class ProgressSliderDialog extends StatelessWidget {
                   value: progress,
                   min: 0.0,
                   max: 1.0,
-                  divisions: 100, // Agar pergerakan 1%
+                  divisions: 100,
                   label: '${(progress * 100).toStringAsFixed(0)}%',
                   activeColor: Colors.teal,
                   onChanged: (newValue) {
-                    // Update progres di service secara real-time
-                    userService.updateProgress(kelas.id, newValue);
+                    // --- 3. GANTI CARA UPDATE DATA ---
+                    updateCourseProgress(kelas.id, newValue);
+                    // ---
                   },
                 ),
               ],

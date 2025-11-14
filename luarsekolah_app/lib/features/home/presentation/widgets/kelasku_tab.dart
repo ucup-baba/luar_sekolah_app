@@ -1,10 +1,18 @@
-// lib/features/home/widgets/kelasku_tab.dart
+// lib/features/home/presentation/widgets/kelasku_tab.dart
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
+// Import controller
 import 'package:luarsekolah_app/features/home/presentation/controllers/kelasku_controller.dart';
+// Import model dari 'course'
 import 'package:luarsekolah_app/features/course/domain/entities/class_model.dart';
-import 'package:luarsekolah_app/service/user_service.dart';
+
+// --- 1. HAPUS IMPORT USER SERVICE ---
+// import 'package:luarsekolah_app/service/user_service.dart';
+
+// --- 2. IMPORT USE CASE YANG BARU DARI 'profile' ---
+import 'package:luarsekolah_app/features/profile/domain/usecases/get_enrolled_courses.dart';
 
 class KelaskuTab extends GetView<KelaskuController> {
   const KelaskuTab({Key? key}) : super(key: key);
@@ -28,7 +36,6 @@ class KelaskuTab extends GetView<KelaskuController> {
           );
         }
 
-        // Tampilkan daftar kelas yang dimiliki
         return ListView.builder(
           padding: EdgeInsets.all(16),
           itemCount: controller.myClasses.length,
@@ -41,9 +48,10 @@ class KelaskuTab extends GetView<KelaskuController> {
     );
   }
 
+  // --- 3. PERBAIKI FUNGSI INI ---
   Widget _buildProgressCard(ClassModel kelas, KelaskuController controller) {
-    // Kita panggil UserService di sini untuk mendapatkan progres
-    final UserService userService = Get.find();
+    // Ambil Use Case yang benar, BUKAN service lama
+    final GetEnrolledCoursesUseCase getEnrolledCourses = Get.find();
 
     return Card(
       elevation: 3,
@@ -51,7 +59,6 @@ class KelaskuTab extends GetView<KelaskuController> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
         onTap: () {
-          // Saat di-klik, panggil dialog slider
           controller.showProgressSlider(kelas);
         },
         borderRadius: BorderRadius.circular(12),
@@ -86,8 +93,11 @@ class KelaskuTab extends GetView<KelaskuController> {
                   SizedBox(height: 4),
                   // Obx agar progres bar & persen update real-time
                   Obx(() {
-                    final progress =
-                        userService.myClassProgress[kelas.id] ?? 0.0;
+                    // --- 4. GANTI CARA AMBIL DATA PROGRES ---
+                    final progressMap =
+                        getEnrolledCourses(); // Panggil Use Case
+                    final progress = progressMap[kelas.id] ?? 0.0;
+                    // ---
                     return Row(
                       children: [
                         Expanded(

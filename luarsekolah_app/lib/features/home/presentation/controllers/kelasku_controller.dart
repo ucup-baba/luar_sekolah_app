@@ -1,42 +1,49 @@
-// lib/features/home/kelasku_controller.dart
+// lib/features/home/presentation/controllers/kelasku_controller.dart
 import 'package:get/get.dart';
+// Import model dari 'course'
 import 'package:luarsekolah_app/features/course/domain/entities/class_model.dart';
-import 'package:luarsekolah_app/service/user_service.dart';
-// Kita akan buat file dialog ini di langkah 5
-import 'package:luarsekolah_app/features/home/presentation/widgets/progress_slider_dialog.dart';
+
+// --- HAPUS IMPORT LAMA ---
+// import 'package:luarsekolah_app/service/user_service.dart';
+
+// --- IMPORT USE CASE YANG BENAR ---
 import 'package:luarsekolah_app/features/course/domain/usecases/get_classes.dart';
+import 'package:luarsekolah_app/features/profile/domain/usecases/get_enrolled_courses.dart';
+
+// Import dialog
+import 'package:luarsekolah_app/features/home/presentation/widgets/progress_slider_dialog.dart';
 
 class KelaskuController extends GetxController {
-  final UserService userService = Get.find();
+  // --- 1. GANTI SERVICE DENGAN USE CASE ---
   final GetClassesUseCase getClassesUseCase = Get.find();
+  final GetEnrolledCoursesUseCase getEnrolledCoursesUseCase = Get.find();
+  // final UserService userService = Get.find(); (HAPUS)
 
-  // State untuk daftar kelas yang dimiliki pengguna
   final RxList<ClassModel> myClasses = <ClassModel>[].obs;
 
   @override
   void onInit() {
     super.onInit();
-    // 'ever' akan mendengarkan perubahan pada 'myClassProgress'
-    // Setiap kali pengguna membeli/update progres, _filterMyClasses akan jalan
-    ever(userService.myClassProgress, (_) => _filterMyClasses());
-    // 'ever' juga mendengarkan jika daftar kelas utama berubah (misal baru ditambah)
+
+    // --- 2. DENGARKAN PERUBAHAN PADA USE CASE ---
+    // 'ever' akan mendengarkan Map progres di 'profile'
+    ever(getEnrolledCoursesUseCase(), (_) => _filterMyClasses());
+    // 'ever' akan mendengarkan List kelas di 'course'
     ever(getClassesUseCase(), (_) => _filterMyClasses());
 
-    // Panggil sekali saat inisialisasi
     _filterMyClasses();
   }
 
-  // Fungsi internal untuk memfilter kelas
   void _filterMyClasses() {
+    // Ambil semua kelas
     final all = getClassesUseCase();
-    final myIds =
-        userService.myClassProgress.keys; // Ambil semua ID kelas yg dimiliki
+    // --- 3. AMBIL ID DARI USE CASE ---
+    final myIds = getEnrolledCoursesUseCase().keys;
 
     // Filter 'all' berdasarkan 'myIds'
     myClasses.value = all.where((c) => myIds.contains(c.id)).toList();
   }
 
-  // Fungsi untuk menampilkan dialog slider
   void showProgressSlider(ClassModel kelas) {
     Get.dialog(ProgressSliderDialog(kelas: kelas));
   }
