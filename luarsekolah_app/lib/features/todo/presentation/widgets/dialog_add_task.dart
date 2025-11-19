@@ -135,51 +135,51 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
     final _categoryNameController = TextEditingController();
     Color _newCategoryColor = Colors.blue;
 
-    Get.dialog(
-      AlertDialog(
-        title: Text('Buat Kategori Baru'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _categoryNameController,
-              decoration: InputDecoration(labelText: 'Nama Kategori'),
-            ),
-            SizedBox(height: 20),
-            Text('Pilih Warna Kategori:'),
-            SizedBox(height: 10),
-            // Pemilih Warna
-            SingleChildScrollView(
-              child: ColorPicker(
-                pickerColor: _newCategoryColor,
-                onColorChanged: (color) => _newCategoryColor = color,
-                pickerAreaHeightPercent: 0.8,
+    // FIX OVERLAY
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Get.dialog(
+        AlertDialog(
+          title: Text('Buat Kategori Baru'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: _categoryNameController,
+                decoration: InputDecoration(labelText: 'Nama Kategori'),
               ),
+              SizedBox(height: 20),
+              Text('Pilih Warna Kategori:'),
+              SizedBox(height: 10),
+              SingleChildScrollView(
+                child: ColorPicker(
+                  pickerColor: _newCategoryColor,
+                  onColorChanged: (color) => _newCategoryColor = color,
+                  pickerAreaHeightPercent: 0.8,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Get.back(), child: Text('Batal')),
+            ElevatedButton(
+              onPressed: () {
+                if (_categoryNameController.text.isNotEmpty) {
+                  addCategoryUseCase(
+                    name: _categoryNameController.text,
+                    color: _newCategoryColor,
+                  );
+                  Get.back();
+                  setState(() {
+                    _selectedCategory = getCategoriesUseCase().last;
+                  });
+                }
+              },
+              child: Text('Simpan'),
             ),
           ],
         ),
-        actions: [
-          TextButton(onPressed: () => Get.back(), child: Text('Batal')),
-          ElevatedButton(
-            onPressed: () {
-              if (_categoryNameController.text.isNotEmpty) {
-                // --- GANTI LOGIKA INI ---
-                addCategoryUseCase(
-                  // Ganti
-                  name: _categoryNameController.text,
-                  color: _newCategoryColor,
-                );
-                Get.back();
-                setState(() {
-                  _selectedCategory = getCategoriesUseCase().last; // Ganti
-                });
-              }
-            },
-            child: Text('Simpan'),
-          ),
-        ],
-      ),
-    );
+      );
+    });
   }
 
   // --- Aksi Simpan Tugas ---

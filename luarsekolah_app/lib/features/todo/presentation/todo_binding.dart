@@ -24,16 +24,17 @@ import 'package:luarsekolah_app/features/todo/presentation/controllers/todo_cont
 
 // Import DataSource (API & Local)
 import 'package:luarsekolah_app/features/todo/data/datasources/todo_local_datasource.dart';
+import 'package:luarsekolah_app/features/todo/data/datasources/todo_firestore_datasource.dart';
 
 class TodoBinding extends Bindings {
   @override
   void dependencies() {
-    // 1. Data Sources
-    Get.lazyPut(() => TodoLocalDataSource());
+    // 1. Data Source (GANTI KE FIRESTORE)
+    Get.lazyPut(() => TodoFirestoreDataSource());
 
-    // 2. Repository
+    // 2. Repository (INJECT FIRESTORE)
     Get.lazyPut<TodoRepository>(
-      () => TodoRepositoryImpl(localDataSource: Get.find()),
+      () => TodoRepositoryImpl(firestoreDataSource: Get.find()),
     );
 
     // 3. Use Cases
@@ -62,6 +63,7 @@ class TodoBinding extends Bindings {
         getTasksCompletedTodayUseCase: Get.find(),
         getTotalTasksTodayUseCase: Get.find(),
         getCategoryByIdUseCase: Get.find(),
+        addCategoryUseCase: Get.find(),
       ),
     );
   }

@@ -85,4 +85,5 @@ class DefaultFirebaseOptions {
     storageBucket: 'luarsekolah-project.firebasestorage.app',
     measurementId: 'G-8PD1CLG19D',
   );
+
 }

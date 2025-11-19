@@ -1,33 +1,51 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:luarsekolah_app/features/todo/data/datasources/todo_local_datasource.dart';
+import 'package:uuid/uuid.dart';
 import 'package:luarsekolah_app/features/todo/domain/entities/category_model.dart';
 import 'package:luarsekolah_app/features/todo/domain/entities/task_model.dart';
 import 'package:luarsekolah_app/features/todo/domain/repositories/todo_repository.dart';
-import 'package:uuid/uuid.dart';
+
+// --- IMPORT BARU ---
+import 'package:luarsekolah_app/features/todo/data/datasources/todo_firestore_datasource.dart';
 
 class TodoRepositoryImpl implements TodoRepository {
-  final TodoLocalDataSource localDataSource;
+  // --- GANTI DATASOURCE ---
+  final TodoFirestoreDataSource firestoreDataSource;
+  // final TodoLocalDataSource localDataSource; (HAPUS INI)
+
   final Uuid _uuid = Uuid();
 
-  // State di Memory (agar reaktif)
+  // State Memory (Untuk UI agar tetap reaktif)
   final RxList<TaskModel> _tasks = <TaskModel>[].obs;
+
+  // (Kategori kita biarkan hardcoded/lokal dulu agar simpel, atau bisa dipindah ke Firestore juga nanti)
   final RxList<CategoryModel> _categories = <CategoryModel>[].obs;
 
-  TodoRepositoryImpl({required this.localDataSource}) {
-    // Load data awal dari Local Storage
-    _tasks.value = localDataSource.getTasks();
-    _categories.value = localDataSource.getCategories();
+  TodoRepositoryImpl({required this.firestoreDataSource}) {
+    // Load data awal dari Firestore saat aplikasi dibuka
+    _fetchTasksFromFirebase();
+
+    // Kategori Default
+    _categories.addAll([
+      CategoryModel(id: '1', name: 'Pendidikan', colorValue: Colors.blue.value),
+      CategoryModel(id: '2', name: 'Olahraga', colorValue: Colors.orange.value),
+      CategoryModel(id: '3', name: 'Home', colorValue: Colors.purple.value),
+    ]);
   }
 
-  // --- IMPLEMENTASI KONTRAK STATE ---
+  // Fungsi Helper untuk ambil data
+  Future<void> _fetchTasksFromFirebase() async {
+    try {
+      final tasks = await firestoreDataSource.getTasks();
+      _tasks.value = tasks;
+    } catch (e) {
+      print("Gagal mengambil data: $e");
+    }
+  }
+
   @override
   RxList<TaskModel> getTasks() => _tasks;
 
-  @override
-  RxList<CategoryModel> getCategories() => _categories;
-
-  // --- IMPLEMENTASI KONTRAK TUGAS ---
   @override
   Future<void> addTask({
     required String title,
@@ -36,33 +54,18 @@ class TodoRepositoryImpl implements TodoRepository {
     required String categoryId,
   }) async {
     final newTask = TaskModel(
-      id: _uuid.v4(),
-      title:
-          title, // Di Model kita pakai 'title', di API 'text'. Sesuaikan Model Anda.
+      id: _uuid.v4(), // Generate ID unik
+      title: title,
       startTime: startTime,
       endTime: endTime,
       categoryId: categoryId,
     );
+
+    // 1. Simpan ke Firebase
+    await firestoreDataSource.addTask(newTask);
+    // 2. Update UI Lokal
     _tasks.add(newTask);
-    await localDataSource.saveTasks(_tasks); // Simpan ke GetStorage
-  }
-
-  @override
-  Future<void> deleteTask(String id) async {
-    _tasks.removeWhere((task) => task.id == id);
-    await localDataSource.saveTasks(_tasks);
-  }
-
-  @override
-  Future<void> toggleTaskCompleted(String id) async {
-    final index = _tasks.indexWhere((task) => task.id == id);
-    if (index != -1) {
-      final task = _tasks[index];
-      task.isCompleted = !task.isCompleted;
-      _tasks[index] = task;
-      _tasks.refresh();
-      await localDataSource.saveTasks(_tasks);
-    }
+    _tasks.refresh();
   }
 
   @override
@@ -73,67 +76,90 @@ class TodoRepositoryImpl implements TodoRepository {
     required DateTime endTime,
     required String categoryId,
   }) async {
-    final index = _tasks.indexWhere((task) => task.id == id);
+    final index = _tasks.indexWhere((t) => t.id == id);
     if (index != -1) {
-      final task = _tasks[index];
-      task.title = title;
-      task.startTime = startTime;
-      task.endTime = endTime;
-      task.categoryId = categoryId;
-      _tasks[index] = task;
+      final updatedTask = TaskModel(
+        id: id,
+        title: title,
+        startTime: startTime,
+        endTime: endTime,
+        categoryId: categoryId,
+        isCompleted: _tasks[index].isCompleted, // Pertahankan status complete
+      );
+
+      // 1. Update ke Firebase
+      await firestoreDataSource.updateTask(updatedTask);
+      // 2. Update UI Lokal
+      _tasks[index] = updatedTask;
       _tasks.refresh();
-      await localDataSource.saveTasks(_tasks);
     }
   }
 
-  // --- IMPLEMENTASI KONTRAK KATEGORI ---
   @override
-  Future<void> addCategory({required String name, required Color color}) async {
-    final newCategory = CategoryModel(
-      id: _uuid.v4(),
-      name: name,
-      colorValue: color.value,
-    );
-    _categories.add(newCategory);
-    await localDataSource.saveCategories(_categories);
+  Future<void> toggleTaskCompleted(String id) async {
+    final index = _tasks.indexWhere((t) => t.id == id);
+    if (index != -1) {
+      var task = _tasks[index];
+      task.isCompleted = !task.isCompleted; // Toggle status
+
+      // 1. Update ke Firebase
+      await firestoreDataSource.updateTask(task);
+      // 2. Update UI Lokal
+      _tasks[index] = task;
+      _tasks.refresh();
+    }
   }
+
+  @override
+  Future<void> deleteTask(String id) async {
+    // 1. Hapus dari Firebase
+    await firestoreDataSource.deleteTask(id);
+    // 2. Hapus dari UI Lokal
+    _tasks.removeWhere((t) => t.id == id);
+    _tasks.refresh();
+  }
+
+  // --- BAGIAN KATEGORI & HITUNGAN (TETAP SAMA) ---
+  @override
+  RxList<CategoryModel> getCategories() => _categories;
 
   @override
   CategoryModel getCategoryById(String id) {
     return _categories.firstWhere(
       (c) => c.id == id,
-      orElse: () => CategoryModel(
-        id: 'null',
-        name: 'Unknown',
-        colorValue: Colors.grey.value,
-      ),
+      orElse: () =>
+          CategoryModel(id: '0', name: 'Umum', colorValue: 0xFF9E9E9E),
     );
   }
 
-  // --- IMPLEMENTASI LOGIKA BISNIS ---
+  @override
+  Future<void> addCategory({required String name, required Color color}) async {
+    // Logika tambah kategori (bisa disimpan lokal/firebase)
+  }
+
   @override
   int getTasksCompletedToday() {
-    final today = DateTime.now();
+    final now = DateTime.now();
     return _tasks
         .where(
           (t) =>
-              t.startTime.day == today.day &&
-              t.startTime.month == today.month &&
-              t.startTime.year == today.year &&
-              t.isCompleted,
+              t.isCompleted &&
+              t.startTime.year == now.year &&
+              t.startTime.month == now.month &&
+              t.startTime.day == now.day,
         )
         .length;
   }
 
   @override
   int getTotalTasksToday() {
-    final today = DateTime.now();
+    final now = DateTime.now();
     return _tasks
         .where(
           (t) =>
-              t.startTime.day == today.day &&
-              t.startTime.month == today.month &&
-              t.startTime.year == today.year,
+              t.startTime.year == now.year &&
+              t.startTime.month == now.month &&
+              t.startTime.day == now.day,
         )
         .length;
   }
