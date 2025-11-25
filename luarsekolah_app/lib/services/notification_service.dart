@@ -1,6 +1,8 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
+import 'package:timezone/data/latest_all.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
 
 // 1. BACKGROUND HANDLER (Wajib di luar class & top-level)
 // Fungsi ini akan jalan saat aplikasi MATI/BACKGROUND dan ada notifikasi masuk
@@ -25,6 +27,8 @@ class NotificationService extends GetxService {
       badge: true,
       sound: true,
     );
+    tz.initializeTimeZones();
+    tz.setLocalLocation(tz.getLocation('Asia/Jakarta'));
 
     if (settings.authorizationStatus == AuthorizationStatus.authorized) {
       print('Izin notifikasi diberikan');
@@ -111,5 +115,48 @@ class NotificationService extends GetxService {
       android: androidDetails,
     );
     await _localNotifications.show(0, title, body, platformDetails);
+  }
+
+  // Fungsi untuk menjadwalkan notifikasi
+  Future<void> scheduleNotification({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime scheduledTime,
+  }) async {
+    // Konversi waktu ke Zona Waktu Lokal
+    // Pastikan waktu yang dijadwalkan belum lewat
+    if (scheduledTime.isBefore(DateTime.now())) {
+      // Jika waktu sudah lewat, tidak perlu dijadwalkan (atau bisa tambah logika lain)
+      return;
+    }
+
+    await _localNotifications.zonedSchedule(
+      id,
+      title,
+      body,
+      tz.TZDateTime.from(scheduledTime, tz.local),
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          'high_importance_channel',
+          'High Importance Notifications',
+          channelDescription: 'Notifikasi penting aplikasi',
+          importance: Importance.max,
+          priority: Priority.high,
+        ),
+        iOS: DarwinNotificationDetails(),
+      ),
+
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+
+      // Tidak ada lagi uiLocalNotificationDateInterpretation di versi baru
+    );
+
+    print("Notifikasi dijadwalkan untuk: $scheduledTime");
+  }
+
+  // Fungsi untuk membatalkan notifikasi (misal saat tugas dihapus/diedit)
+  Future<void> cancelNotification(int id) async {
+    await _localNotifications.cancel(id);
   }
 }
