@@ -26,6 +26,21 @@ class TodoTab extends GetView<TodoController> {
         backgroundColor: Color(0xFF5667FD), // Warna ungu
         elevation: 0,
         title: Text('ToDo List', style: TextStyle(color: Colors.white)),
+        // --- TAMBAHKAN TOMBOL RAHASIA INI ---
+        actions: [
+          IconButton(
+            icon: Icon(Icons.bug_report, color: Colors.white), // Ikon Debug
+            onPressed: () {
+              // Panggil fungsi generator tadi
+              controller.generateDummyData();
+            },
+          ),
+          IconButton(
+            icon: Icon(Icons.delete_forever, color: Colors.white),
+            onPressed: controller.confirmDeleteAll,
+          ),
+        ],
+        // ------------------------------------
       ),
       body: Column(
         children: [
@@ -38,18 +53,29 @@ class TodoTab extends GetView<TodoController> {
           // --- 3. Daftar Tugas ---
           Expanded(
             child: Obx(() {
-              if (controller.filteredTasks.isEmpty) {
-                return Center(
-                  child: Text('Tidak ada tugas untuk tanggal ini.'),
-                );
-              }
+              // Gabungkan list tugas + 1 item loading di bawah (jika perlu)
               return ListView.builder(
+                controller: controller.scrollController, // 1. PASANG INI
                 padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                itemCount: controller.filteredTasks.length,
+                // Jumlah item + 1 untuk loader bawah
+                itemCount: controller.filteredTasks.length + 1,
                 itemBuilder: (context, index) {
+                  // Cek apakah ini item terakhir (Loader)
+                  if (index == controller.filteredTasks.length) {
+                    return Obx(
+                      () => controller.isLoadingMore.value
+                          ? Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: CircularProgressIndicator(),
+                              ),
+                            )
+                          : SizedBox.shrink(),
+                    );
+                  }
+
                   final task = controller.filteredTasks[index];
                   final category = getCategoryByIdUseCase(task.categoryId);
-
                   // --- MODIFIKASI: Gunakan Dismissible ---
                   return Dismissible(
                     key: Key(task.id), // Kunci unik

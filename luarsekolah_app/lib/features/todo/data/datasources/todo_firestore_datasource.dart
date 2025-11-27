@@ -15,11 +15,26 @@ class TodoFirestoreDataSource {
   }
 
   // 1. Ambil Semua Tugas
-  Future<List<TaskModel>> getTasks() async {
-    final snapshot = await _userTodosRef.get();
+  Future<List<TaskModel>> getTasks({
+    int limit = 10,
+    TaskModel? lastTask, // Tugas terakhir yang dimuat (sebagai penanda)
+  }) async {
+    // 1. Mulai Query: Urutkan berdasarkan waktu mulai agar rapi
+    Query query = _userTodosRef.orderBy('startTime', descending: false);
+
+    // 2. Jika ada lastTask, mulai SETELAH tugas tersebut
+    if (lastTask != null) {
+      query = query.startAfter([Timestamp.fromDate(lastTask.startTime)]);
+    }
+
+    // 3. Batasi jumlah pengambilan
+    query = query.limit(limit);
+
+    // 4. Eksekusi
+    final snapshot = await query.get();
+
     return snapshot.docs.map((doc) {
       final data = doc.data() as Map<String, dynamic>;
-      // Pastikan ID dari Firestore masuk ke model
       data['id'] = doc.id;
       return TaskModel.fromJson(data);
     }).toList();
@@ -40,5 +55,17 @@ class TodoFirestoreDataSource {
   // 4. Hapus Tugas
   Future<void> deleteTask(String id) async {
     await _userTodosRef.doc(id).delete();
+  }
+
+  // 5. Hapus Semua Tugas
+  Future<void> deleteAllTasks() async {
+    final snapshot = await _userTodosRef.get();
+    final batch = _db.batch(); // Gunakan batch agar cepat
+
+    for (var doc in snapshot.docs) {
+      batch.delete(doc.reference);
+    }
+
+    await batch.commit();
   }
 }

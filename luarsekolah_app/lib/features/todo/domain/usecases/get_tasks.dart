@@ -5,11 +5,10 @@ import 'package:luarsekolah_app/features/todo/domain/repositories/todo_repositor
 
 class GetTasksUseCase {
   final TodoRepository repository;
-
   GetTasksUseCase(this.repository);
 
-  // Fungsi 'call' ini adalah pintasan agar class-nya bisa dipanggil seperti fungsi
-  RxList<TaskModel> call() {
-    return repository.getTasks();
+  // Ubah call agar menerima parameter
+  Future<List<TaskModel>> call({int limit = 10, TaskModel? lastTask}) {
+    return repository.getTasks(limit: limit, lastTask: lastTask);
   }
 }

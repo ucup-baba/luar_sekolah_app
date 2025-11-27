@@ -67,32 +67,27 @@ class LoginController extends GetxController {
   void login() async {
     if (!isFormValid.value) return;
 
-    try {
-      Get.dialog(
-        Center(child: CircularProgressIndicator()),
-        barrierDismissible: false,
-      );
+    Get.dialog(
+      const Center(child: CircularProgressIndicator()),
+      barrierDismissible: false,
+    );
 
-      // 2. Panggil Use Case
+    try {
       await loginUserUseCase(
-        email: emailController.text,
+        email: emailController.text.trim(),
         password: passwordController.text,
       );
-
-      if (Get.isDialogOpen ?? false) Get.back();
-
-      // 3. Navigasi ke Home (Pastikan route HOME sudah benar di AppPages)
+      Get.back();
       Get.offAllNamed(AppRoutes.HOME);
     } catch (e) {
-      if (Get.isDialogOpen ?? false) Get.back();
-
+      Get.back();
+      await Future.delayed(const Duration(milliseconds: 100));
       Get.snackbar(
         "Login Gagal",
         e.toString().replaceAll('Exception: ', ''),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red,
         colorText: Colors.white,
-        margin: EdgeInsets.all(12),
       );
     }
   }

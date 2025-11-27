@@ -7,7 +7,7 @@ import 'package:luarsekolah_app/features/todo/domain/entities/task_model.dart';
 abstract class TodoRepository {
   // --- KONTRAK UNTUK STATE ---
   // Kita butuh "aliran" data (Stream) dari List tugas dan kategori
-  RxList<TaskModel> getTasks();
+  Future<List<TaskModel>> getTasks({int limit = 10, TaskModel? lastTask});
   RxList<CategoryModel> getCategories();
 
   // --- KONTRAK UNTUK KATEGORI ---
@@ -32,6 +32,8 @@ abstract class TodoRepository {
 
   Future<void> deleteTask(String id);
   Future<void> toggleTaskCompleted(String id);
+  // Di interface TodoRepository:
+  Future<void> deleteAllTasks();
 
   // --- KONTRAK UNTUK LOGIKA BISNIS ---
   int getTasksCompletedToday();

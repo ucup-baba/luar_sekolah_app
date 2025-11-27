@@ -18,7 +18,7 @@ import 'package:luarsekolah_app/features/todo/domain/usecases/get_tasks_complete
 import 'package:luarsekolah_app/features/todo/domain/usecases/get_total_tasks_today.dart';
 import 'package:luarsekolah_app/features/todo/domain/usecases/toggle_task_completed.dart';
 import 'package:luarsekolah_app/features/todo/domain/usecases/get_todo_category_by_id.dart';
-
+import 'package:luarsekolah_app/features/todo/domain/usecases/delete_all_tasks.dart';
 // Import Controller
 import 'package:luarsekolah_app/features/todo/presentation/controllers/todo_controller.dart';
 
@@ -47,7 +47,7 @@ class TodoBinding extends Bindings {
     Get.lazyPut(() => AddTodoCategoryUseCase(Get.find()));
     Get.lazyPut(() => GetTasksCompletedTodayUseCase(Get.find()));
     Get.lazyPut(() => GetTotalTasksTodayUseCase(Get.find()));
-
+    Get.lazyPut(() => DeleteAllTasksUseCase(Get.find()));
     // Jika Anda sudah rename class-nya, gunakan nama baru
     Get.lazyPut(() => GetTodoCategoryByIdUseCase(Get.find()));
 
@@ -64,6 +64,7 @@ class TodoBinding extends Bindings {
         getTotalTasksTodayUseCase: Get.find(),
         getCategoryByIdUseCase: Get.find(),
         addCategoryUseCase: Get.find(),
+        deleteAllTasksUseCase: Get.find(),
       ),
     );
   }

@@ -44,7 +44,12 @@ class TodoRepositoryImpl implements TodoRepository {
   }
 
   @override
-  RxList<TaskModel> getTasks() => _tasks;
+  Future<List<TaskModel>> getTasks({
+    int limit = 10,
+    TaskModel? lastTask,
+  }) async {
+    return await firestoreDataSource.getTasks(limit: limit, lastTask: lastTask);
+  }
 
   @override
   Future<void> addTask({
@@ -116,6 +121,14 @@ class TodoRepositoryImpl implements TodoRepository {
     await firestoreDataSource.deleteTask(id);
     // 2. Hapus dari UI Lokal
     _tasks.removeWhere((t) => t.id == id);
+    _tasks.refresh();
+  }
+
+  // Di TodoRepositoryImpl:
+  @override
+  Future<void> deleteAllTasks() async {
+    await firestoreDataSource.deleteAllTasks();
+    _tasks.clear(); // Hapus lokal
     _tasks.refresh();
   }
 
