@@ -37,6 +37,7 @@ class TodoController extends GetxController {
   final AddTodoCategoryUseCase addCategoryUseCase;
   final DeleteAllTasksUseCase deleteAllTasksUseCase;
   final NotificationService _notificationService = Get.find();
+  final isCalendarVisible = true.obs; // Default-nya tampil (true)
 
   TodoController({
     required this.getTasksUseCase,
@@ -215,6 +216,10 @@ class TodoController extends GetxController {
         ),
       );
     });
+  }
+
+  void toggleCalendar() {
+    isCalendarVisible.toggle(); // Mengubah true jadi false, dan sebaliknya
   }
 
   // --- FUNGSI TAMBAHAN UNTUK TESTING (HAPUS NANTI) ---

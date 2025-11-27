@@ -48,7 +48,14 @@ class TodoTab extends GetView<TodoController> {
           _buildHeader(),
 
           // --- 2. Kalender ---
-          _buildCalendar(),
+          Obx(() {
+            // Jika true, tampilkan kalender. Jika false, tampilkan kotak kosong (SizedBox).
+            if (controller.isCalendarVisible.value) {
+              return _buildCalendar();
+            } else {
+              return SizedBox.shrink(); // Widget kosong (hilang)
+            }
+          }),
 
           // --- 3. Daftar Tugas ---
           Expanded(
@@ -170,17 +177,39 @@ class TodoTab extends GetView<TodoController> {
   Widget _buildHeader() {
     return Container(
       padding: EdgeInsets.all(16),
-      color: Color(0xFF5667FD), // Warna ungu
+      color: Color(0xFF5667FD),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Today',
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
+          // --- BARIS JUDUL & TOMBOL TOGGLE ---
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Today',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+              // Tombol Toggle
+              Obx(
+                () => IconButton(
+                  onPressed: controller.toggleCalendar,
+                  icon: Icon(
+                    // Ganti ikon sesuai status: kalau visible -> panah atas, kalau hidden -> icon kalender
+                    controller.isCalendarVisible.value
+                        ? Icons.keyboard_arrow_up
+                        : Icons.calendar_month,
+                    color: Colors.white,
+                  ),
+                  tooltip: controller.isCalendarVisible.value
+                      ? "Sembunyikan Kalender"
+                      : "Tampilkan Kalender",
+                ),
+              ),
+            ],
           ),
           SizedBox(height: 4),
           Text(
