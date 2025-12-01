@@ -18,4 +18,8 @@ class RegisterUserUseCase {
       password: password,
     );
   }
+
+  Future<void> registerWithGoogle() {
+    return repository.registerWithGoogle();
+  }
 }

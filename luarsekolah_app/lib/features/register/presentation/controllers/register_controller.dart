@@ -212,6 +212,46 @@ class RegistrationController extends GetxController {
     }
   }
 
+  // Google Sign-In untuk Register
+  void registerWithGoogle() async {
+    try {
+      Get.dialog(
+        Center(child: CircularProgressIndicator()),
+        barrierDismissible: false,
+      );
+
+      // Panggil Use Case untuk Google Sign-In
+      await registerUserUseCase.registerWithGoogle();
+
+      if (Get.isDialogOpen ?? false) Get.back();
+
+      Get.snackbar(
+        "Pendaftaran Berhasil!",
+        "Akun Anda telah berhasil didaftarkan dengan Google.",
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+        margin: EdgeInsets.all(12),
+      );
+
+      await Future.delayed(Duration(seconds: 2));
+
+      // Navigasi ke Home
+      Get.offAllNamed('/home');
+    } catch (e) {
+      if (Get.isDialogOpen ?? false) Get.back();
+
+      Get.snackbar(
+        "Registrasi Gagal",
+        e.toString().replaceAll('Exception: ', ''),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+        margin: EdgeInsets.all(12),
+      );
+    }
+  }
+
   void goToLogin() {
     Get.offNamed('/login'); // Pastikan rute ini ada di app_pages.dart
   }

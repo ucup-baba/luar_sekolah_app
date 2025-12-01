@@ -63,6 +63,35 @@ class LoginController extends GetxController {
     );
   }
 
+  // Aksi Google Sign-In
+  void loginWithGoogle() async {
+    try {
+      Get.dialog(
+        Center(child: CircularProgressIndicator()),
+        barrierDismissible: false,
+      );
+
+      // Panggil Use Case untuk Google Sign-In
+      await loginUserUseCase.loginWithGoogle();
+
+      if (Get.isDialogOpen ?? false) Get.back();
+
+      // Navigasi ke Home
+      Get.offAllNamed(AppRoutes.HOME);
+    } catch (e) {
+      if (Get.isDialogOpen ?? false) Get.back();
+
+      Get.snackbar(
+        "Login Gagal",
+        e.toString().replaceAll('Exception: ', ''),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+        margin: EdgeInsets.all(12),
+      );
+    }
+  }
+
   // Aksi Utama: Login
   void login() async {
     if (!isFormValid.value) return;

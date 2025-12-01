@@ -5,4 +5,5 @@ abstract class RegisterRepository {
     required String whatsapp,
     required String password,
   });
+  Future<void> registerWithGoogle();
 }

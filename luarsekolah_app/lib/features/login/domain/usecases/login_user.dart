@@ -8,4 +8,8 @@ class LoginUserUseCase {
   Future<void> call({required String email, required String password}) {
     return repository.login(email: email, password: password);
   }
+
+  Future<void> loginWithGoogle() {
+    return repository.loginWithGoogle();
+  }
 }
