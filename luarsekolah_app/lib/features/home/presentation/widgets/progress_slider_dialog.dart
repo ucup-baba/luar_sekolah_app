@@ -15,7 +15,7 @@ class ProgressSliderDialog extends StatelessWidget {
   final UpdateCourseProgressUseCase updateCourseProgress = Get.find();
   // ---
 
-  ProgressSliderDialog({Key? key, required this.kelas}) : super(key: key);
+  ProgressSliderDialog({super.key, required this.kelas});
 
   @override
   Widget build(BuildContext context) {

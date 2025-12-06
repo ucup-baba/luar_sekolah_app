@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import 'package:luarsekolah_app/features/verification/presentation/controllers/verification_controller.dart';
 
 class VerificationPage extends GetView<VerificationController> {
+  const VerificationPage({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(

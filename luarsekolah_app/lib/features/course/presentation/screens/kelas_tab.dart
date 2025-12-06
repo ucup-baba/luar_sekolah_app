@@ -7,11 +7,13 @@ import 'package:luarsekolah_app/features/course/domain/entities/class_model.dart
 import 'package:luarsekolah_app/features/course/domain/entities/class_category_model.dart';
 
 class KelasTab extends GetView<KelasController> {
-  const KelasTab({Key? key}) : super(key: key);
+  const KelasTab({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return DefaultTabController(
+      length: 3,
+      child: Scaffold(
       backgroundColor: Color(0xFFF8F9FA),
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -70,7 +72,7 @@ class KelasTab extends GetView<KelasController> {
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: Color(0xFF667EEA).withOpacity(0.3),
+              color: Color(0xFF667EEA).withValues(alpha: 0.3),
               blurRadius: 8,
               offset: Offset(0, 4),
             ),
@@ -80,7 +82,9 @@ class KelasTab extends GetView<KelasController> {
           onPressed: controller.goToTambahKelas,
           backgroundColor: Colors.transparent,
           elevation: 0,
+          heroTag: "kelas_fab", // Unique hero tag
           child: Icon(Icons.add, color: Colors.white, size: 28),
+          ),
         ),
       ),
     );
@@ -88,8 +92,12 @@ class KelasTab extends GetView<KelasController> {
 
   Widget _buildHeader() {
     return Container(
-      padding: EdgeInsets.all(24),
+      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       margin: EdgeInsets.symmetric(horizontal: 16),
+      constraints: BoxConstraints(
+        minHeight: 120,
+        maxHeight: 140,
+      ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
@@ -99,52 +107,55 @@ class KelasTab extends GetView<KelasController> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Color(0xFF667EEA).withOpacity(0.3),
+            color: Color(0xFF667EEA).withValues(alpha: 0.3),
             blurRadius: 15,
             offset: Offset(0, 8),
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
+          Expanded(
+            flex: 3,
+            child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     'Belajar Tanpa Batas',
                     style: TextStyle(
-                      fontSize: 24,
+                    fontSize: 20,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
-                    ),
                   ),
-                  SizedBox(height: 8),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                SizedBox(height: 6),
                   Text(
                     'Temukan kelas terbaik untuk mengembangkan skill Anda',
                     style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.white.withOpacity(0.8),
+                    fontSize: 12,
+                      color: Colors.white.withValues(alpha: 0.8),
                     ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
+          ),
+          SizedBox(width: 16),
               Container(
-                padding: EdgeInsets.all(12),
+            padding: EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(16),
+                  color: Colors.white.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   Icons.school,
                   color: Colors.white,
-                  size: 32,
-                ),
+              size: 24,
               ),
-            ],
           ),
         ],
       ),
@@ -159,7 +170,7 @@ class KelasTab extends GetView<KelasController> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: Offset(0, 4),
           ),
@@ -221,7 +232,7 @@ class KelasTab extends GetView<KelasController> {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
+                  color: Colors.black.withValues(alpha: 0.1),
                   blurRadius: 20,
                   offset: Offset(0, 10),
                 ),
@@ -245,10 +256,10 @@ class KelasTab extends GetView<KelasController> {
           SizedBox(height: 8),
           Text(
             description,
+            textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 16,
               color: Colors.grey[600],
-              textAlign: TextAlign.center,
             ),
           ),
           SizedBox(height: 32),
@@ -267,15 +278,17 @@ class KelasTab extends GetView<KelasController> {
 
   Widget _buildClassList() {
     return Obx(() {
-      if (controller.classes.isEmpty) {
+      final classes = controller.classes;
+      if (classes.isEmpty) {
         return _buildEmptyState();
       }
 
       return ListView.builder(
         padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        itemCount: controller.classes.length,
+        itemCount: classes.length,
         itemBuilder: (context, index) {
-          final kelas = controller.classes[index];
+          if (index >= classes.length) return SizedBox.shrink();
+          final kelas = classes[index];
           final kategoris = kelas.categoryIds
               .map((id) => controller.getCategoryByIdUseCase(id))
               .toList();
@@ -297,7 +310,7 @@ class KelasTab extends GetView<KelasController> {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
+                  color: Colors.black.withValues(alpha: 0.1),
                   blurRadius: 20,
                   offset: Offset(0, 10),
                 ),
@@ -368,7 +381,7 @@ class KelasTab extends GetView<KelasController> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 15,
             offset: Offset(0, 8),
           ),
@@ -394,7 +407,7 @@ class KelasTab extends GetView<KelasController> {
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
+                        color: Colors.black.withValues(alpha: 0.1),
                         blurRadius: 8,
                         offset: Offset(0, 4),
                       ),
@@ -406,7 +419,7 @@ class KelasTab extends GetView<KelasController> {
                       File(kelas.thumbnailPath),
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) => Container(
-                        color: Color(0xFF667EEA).withOpacity(0.1),
+                        color: Color(0xFF667EEA).withValues(alpha: 0.1),
                         child: Center(
                           child: Icon(
                             Icons.school,
@@ -527,8 +540,8 @@ class KelasTab extends GetView<KelasController> {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        border: Border.all(color: color.withOpacity(0.2)),
+        color: color.withValues(alpha: 0.1),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(

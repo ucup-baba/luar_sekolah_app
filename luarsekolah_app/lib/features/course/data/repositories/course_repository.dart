@@ -44,7 +44,7 @@ class CourseRepositoryImpl implements CourseRepository {
     final newCategory = ClassCategoryModel(
       id: _uuid.v4(),
       name: name,
-      colorValue: color.value,
+      colorValue: color.toARGB32(),
     );
     _categories.add(newCategory);
     _saveCategoriesToStorage();
@@ -57,7 +57,7 @@ class CourseRepositoryImpl implements CourseRepository {
       orElse: () => ClassCategoryModel(
         id: 'null',
         name: 'Unknown',
-        colorValue: Colors.grey.value,
+        colorValue: Colors.grey.toARGB32(),
       ),
     );
   }

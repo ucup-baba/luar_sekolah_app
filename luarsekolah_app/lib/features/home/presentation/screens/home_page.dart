@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:carousel_slider_plus/carousel_slider_plus.dart'; // Tambahkan dependency ini
 import 'package:luarsekolah_app/features/home/presentation/controllers/home_controller.dart';
 // Import halaman-halaman placeholder (akan dibuat di langkah berikutnya)
 import 'package:luarsekolah_app/features/home/presentation/widgets/beranda_tab.dart';
@@ -10,7 +9,7 @@ import 'package:luarsekolah_app/features/todo/presentation/screens/todo_tab.dart
 import 'package:luarsekolah_app/features/profile/presentation/screens/akun_tab.dart';
 
 class HomePage extends GetView<HomeController> {
-  const HomePage({Key? key}) : super(key: key);
+  const HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -1,6 +1,7 @@
 // lib/features/course/presentation/controllers/add_class_controller.dart
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
@@ -28,6 +29,11 @@ class AddClassController extends GetxController {
   late TextEditingController nameC;
   late TextEditingController priceC;
   late TextEditingController ratingC;
+  
+  // Focus nodes untuk dismiss keyboard
+  final FocusNode nameFocusNode = FocusNode();
+  final FocusNode priceFocusNode = FocusNode();
+  final FocusNode ratingFocusNode = FocusNode();
 
   final selectedCategories = <ClassCategoryModel>[].obs;
   final thumbnailImage = Rx<File?>(null);
@@ -63,6 +69,9 @@ class AddClassController extends GetxController {
     nameC.dispose();
     priceC.dispose();
     ratingC.dispose();
+    nameFocusNode.dispose();
+    priceFocusNode.dispose();
+    ratingFocusNode.dispose();
     super.onClose();
   }
 
@@ -86,42 +95,156 @@ class AddClassController extends GetxController {
   }
 
   Future<void> saveClass() async {
-    if (nameC.text.isEmpty ||
-        priceC.text.isEmpty ||
-        selectedCategories.isEmpty ||
-        ratingC.text.isEmpty) {
-      Get.snackbar(
-        'Error',
-        'Semua field wajib diisi.',
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
+    try {
+      // Force dismiss keyboard using multiple methods
+      // Method 1: Unfocus all focus nodes
+      try {
+        nameFocusNode.unfocus();
+        priceFocusNode.unfocus();
+        ratingFocusNode.unfocus();
+      } catch (e) {
+        debugPrint('Error unfocusing focus nodes: $e');
+      }
+      
+      // Method 2: Unfocus current focus
+      try {
+        FocusManager.instance.primaryFocus?.unfocus();
+      } catch (e) {
+        debugPrint('Error unfocusing primary focus: $e');
+      }
+      
+      // Method 3: Use SystemChannels to force hide keyboard
+      try {
+        await SystemChannels.textInput.invokeMethod('TextInput.hide');
+      } catch (e) {
+        debugPrint('Error hiding keyboard via SystemChannels: $e');
+      }
+      
+      // Wait longer to ensure keyboard is fully dismissed
+      await Future.delayed(Duration(milliseconds: 400));
+    } catch (e) {
+      debugPrint('Error during keyboard dismissal: $e');
+      // Continue anyway - don't block save operation
+    }
+    
+    // Validasi field
+    if (nameC.text.trim().isEmpty) {
+      try {
+        if (Get.context != null && Get.overlayContext != null) {
+          Get.snackbar(
+            'Error',
+            'Nama kelas wajib diisi.',
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+            snackPosition: SnackPosition.BOTTOM,
+          );
+        }
+      } catch (e) {
+        debugPrint('Error showing validation snackbar: $e');
+      }
+      return;
+    }
+
+    if (priceC.text.trim().isEmpty) {
+      try {
+        if (Get.context != null && Get.overlayContext != null) {
+          Get.snackbar(
+            'Error',
+            'Harga kelas wajib diisi.',
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+            snackPosition: SnackPosition.BOTTOM,
+          );
+        }
+      } catch (e) {
+        debugPrint('Error showing validation snackbar: $e');
+      }
+      return;
+    }
+
+    if (ratingC.text.trim().isEmpty) {
+      try {
+        if (Get.context != null && Get.overlayContext != null) {
+          Get.snackbar(
+            'Error',
+            'Rating kelas wajib diisi.',
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+            snackPosition: SnackPosition.BOTTOM,
+          );
+        }
+      } catch (e) {
+        debugPrint('Error showing validation snackbar: $e');
+      }
+      return;
+    }
+
+    if (selectedCategories.isEmpty) {
+      try {
+        if (Get.context != null && Get.overlayContext != null) {
+          Get.snackbar(
+            'Error',
+            'Pilih minimal satu kategori.',
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+            snackPosition: SnackPosition.BOTTOM,
+          );
+        }
+      } catch (e) {
+        debugPrint('Error showing validation snackbar: $e');
+      }
       return;
     }
 
     if (!isEditMode.value && thumbnailImage.value == null) {
-      Get.snackbar(
-        'Error',
-        'Thumbnail wajib diisi.',
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
+      try {
+        if (Get.context != null && Get.overlayContext != null) {
+          Get.snackbar(
+            'Error',
+            'Thumbnail wajib diisi.',
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+            snackPosition: SnackPosition.BOTTOM,
+          );
+        }
+      } catch (e) {
+        debugPrint('Error showing validation snackbar: $e');
+      }
       return;
     }
 
     isLoading.value = true;
-    final double rating = double.tryParse(ratingC.text) ?? 0.0;
-    final List<String> categoryIds = selectedCategories
-        .map((c) => c.id)
-        .toList();
-
+    
     try {
+      final double rating = double.tryParse(ratingC.text.trim()) ?? 0.0;
+      if (rating < 0 || rating > 5) {
+        isLoading.value = false;
+        try {
+          if (Get.context != null && Get.overlayContext != null) {
+            Get.snackbar(
+              'Error',
+              'Rating harus antara 0-5',
+              backgroundColor: Colors.red,
+              colorText: Colors.white,
+              snackPosition: SnackPosition.BOTTOM,
+            );
+          }
+        } catch (e) {
+          debugPrint('Error showing rating validation snackbar: $e');
+        }
+        return;
+      }
+
+      final List<String> categoryIds = selectedCategories
+          .map((c) => c.id)
+          .toList();
+
       if (isEditMode.value) {
         // Panggil Use Case Edit
         await editClassUseCase(
           id: _editingClass!.id,
-          name: nameC.text,
-          price: priceC.text,
+          name: nameC.text.trim(),
+          price: priceC.text.trim(),
           categoryIds: categoryIds,
           imageFile: thumbnailImage.value,
           rating: rating,
@@ -129,8 +252,8 @@ class AddClassController extends GetxController {
       } else {
         // Panggil Use Case Add
         await addClassUseCase(
-          name: nameC.text,
-          price: priceC.text,
+          name: nameC.text.trim(),
+          price: priceC.text.trim(),
           categoryIds: categoryIds,
           imageFile: thumbnailImage.value!,
           rating: rating,
@@ -138,22 +261,36 @@ class AddClassController extends GetxController {
       }
 
       isLoading.value = false;
-      Get.back();
-      Get.snackbar(
-        'Berhasil',
-        'Kelas berhasil disimpan.',
-        backgroundColor: Colors.green,
-        colorText: Colors.white,
-      );
-    } catch (e) {
+      
+      // Dismiss keyboard
+      FocusManager.instance.primaryFocus?.unfocus();
+      
+      // Navigate back - success snackbar will be shown on previous page
+      Get.back(result: true);
+    } catch (e, stackTrace) {
+      debugPrint('Error saving class: $e');
+      debugPrint('Stack trace: $stackTrace');
       isLoading.value = false;
-      Get.snackbar('Gagal', 'Terjadi kesalahan: $e');
+      
+      // Dismiss keyboard
+      FocusManager.instance.primaryFocus?.unfocus();
+      
+      // Show error using ScaffoldMessenger which is more reliable
+      if (Get.context != null) {
+        ScaffoldMessenger.of(Get.context!).showSnackBar(
+          SnackBar(
+            content: Text('Gagal menyimpan: ${e.toString().replaceAll('Exception: ', '')}'),
+            backgroundColor: Colors.red,
+            duration: Duration(seconds: 3),
+          ),
+        );
+      }
     }
   }
 
   void showAddCategoryDialog() {
-    final _categoryNameController = TextEditingController();
-    Color _newCategoryColor = Colors.blue;
+    final categoryNameController = TextEditingController();
+    Color newCategoryColor = Colors.blue;
 
     Get.dialog(
       AlertDialog(
@@ -162,14 +299,14 @@ class AddClassController extends GetxController {
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
-              controller: _categoryNameController,
+              controller: categoryNameController,
               decoration: InputDecoration(labelText: 'Nama Kategori'),
             ),
             SizedBox(height: 20),
             Text('Pilih Warna Kategori:'),
             ColorPicker(
-              pickerColor: _newCategoryColor,
-              onColorChanged: (color) => _newCategoryColor = color,
+              pickerColor: newCategoryColor,
+              onColorChanged: (color) => newCategoryColor = color,
               pickerAreaHeightPercent: 0.8,
             ),
           ],
@@ -178,11 +315,11 @@ class AddClassController extends GetxController {
           TextButton(onPressed: () => Get.back(), child: Text('Batal')),
           ElevatedButton(
             onPressed: () {
-              if (_categoryNameController.text.isNotEmpty) {
+              if (categoryNameController.text.isNotEmpty) {
                 // Panggil Use Case Add Category
                 addCategoryUseCase(
-                  name: _categoryNameController.text,
-                  color: _newCategoryColor,
+                  name: categoryNameController.text,
+                  color: newCategoryColor,
                 );
                 Get.back();
                 if (categories.isNotEmpty) {

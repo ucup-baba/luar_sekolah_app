@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import 'package:luarsekolah_app/features/profile/presentation/controllers/akun_controller.dart';
 
 class AkunTab extends GetView<AkunController> {
-  const AkunTab({Key? key}) : super(key: key);
+  const AkunTab({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +47,7 @@ class AkunTab extends GetView<AkunController> {
             SizedBox(height: 24),
 
             // Edit Profile Section
-            _buildEditProfileSection(),
+            _buildEditProfileSection(context),
           ],
         ),
       ),
@@ -67,7 +67,7 @@ class AkunTab extends GetView<AkunController> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Color(0xFF667EEA).withOpacity(0.3),
+            color: Color(0xFF667EEA).withValues(alpha: 0.3),
             blurRadius: 15,
             offset: Offset(0, 8),
           ),
@@ -85,12 +85,12 @@ class AkunTab extends GetView<AkunController> {
                 Container(
                   padding: EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     shape: BoxShape.circle,
                   ),
                   child: CircleAvatar(
                     radius: 50,
-                    backgroundColor: Colors.white.withOpacity(0.9),
+                    backgroundColor: Colors.white.withValues(alpha: 0.9),
                     backgroundImage: imagePath.isNotEmpty
                         ? FileImage(File(imagePath))
                         : NetworkImage(
@@ -102,23 +102,26 @@ class AkunTab extends GetView<AkunController> {
                 Positioned(
                   bottom: 0,
                   right: 0,
-                  child: Container(
-                    padding: EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 8,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Icon(
-                      Icons.camera_alt,
-                      color: Color(0xFF667EEA),
-                      size: 20,
+                  child: GestureDetector(
+                    onTap: controller.pickImage,
+                    child: Container(
+                      padding: EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.1),
+                            blurRadius: 8,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        Icons.camera_alt,
+                        color: Color(0xFF667EEA),
+                        size: 20,
+                      ),
                     ),
                   ),
                 ),
@@ -146,7 +149,7 @@ class AkunTab extends GetView<AkunController> {
                   'Bergabung sejak hari ini',
                   style: TextStyle(
                     fontSize: 14,
-                    color: Colors.white.withOpacity(0.8),
+                    color: Colors.white.withValues(alpha: 0.8),
                   ),
                 ),
               ],
@@ -185,7 +188,7 @@ class AkunTab extends GetView<AkunController> {
           label,
           style: TextStyle(
             fontSize: 12,
-            color: Colors.white.withOpacity(0.8),
+            color: Colors.white.withValues(alpha: 0.8),
           ),
         ),
       ],
@@ -200,7 +203,7 @@ class AkunTab extends GetView<AkunController> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: Offset(0, 4),
           ),
@@ -249,7 +252,7 @@ class AkunTab extends GetView<AkunController> {
       leading: Container(
         padding: EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Color(0xFF667EEA).withOpacity(0.1),
+          color: Color(0xFF667EEA).withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Icon(icon, color: Color(0xFF667EEA)),
@@ -283,7 +286,7 @@ class AkunTab extends GetView<AkunController> {
     );
   }
 
-  Widget _buildEditProfileSection() {
+  Widget _buildEditProfileSection(BuildContext context) {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 16),
       padding: EdgeInsets.all(24),
@@ -292,7 +295,7 @@ class AkunTab extends GetView<AkunController> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: Offset(0, 4),
           ),
@@ -421,7 +424,7 @@ class AkunTab extends GetView<AkunController> {
                 ),
               );
             } else {
-              return Container(
+              return SizedBox(
                 width: double.infinity,
                 height: 50,
                 child: OutlinedButton.icon(
@@ -451,60 +454,6 @@ class AkunTab extends GetView<AkunController> {
   }
 
   // Helper Widget untuk Upload Foto (Modifikasi)
-  Widget _buildUploadFoto() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Obx(() {
-          // Ambil user dari controller
-          final user = controller.currentUser.value;
-          final imagePath = user?.profileImagePath ?? '';
-
-          return Row(
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  CircleAvatar(
-                    radius: 30,
-                    backgroundColor: Colors.grey[200],
-                    backgroundImage: imagePath.isNotEmpty
-                        ? FileImage(File(imagePath))
-                        : NetworkImage(
-                                'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTc-iQQykNOYqYaTDZvhrir9LEWGT8Ac2fkxA&s',
-                              )
-                              as ImageProvider,
-                  ),
-                  if (controller.isEditing.value && imagePath.isNotEmpty)
-                    Positioned(
-                      top: -5,
-                      right: -5,
-                      child: GestureDetector(
-                        onTap: controller.deleteImage,
-                        child: Container(
-                          padding: EdgeInsets.all(2),
-                          decoration: BoxDecoration(
-                            color: Colors.red,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.delete,
-                            color: Colors.white,
-                            size: 18,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              // ... (sisa kode helper)
-            ],
-          );
-        }),
-        // ... (tombol upload)
-      ],
-    );
-  }
 
   // (Helper _buildTextFormField dan _buildDropdown sudah di-update di atas)
   // Helper Widget untuk Form
@@ -558,7 +507,7 @@ class AkunTab extends GetView<AkunController> {
     required void Function(String?)? onChanged,
   }) {
     return DropdownButtonFormField<String>(
-      value: value,
+      initialValue: value,
       hint: Text(hint, style: TextStyle(color: Colors.grey[500])),
       onChanged: onChanged,
       items: items.map((String item) {

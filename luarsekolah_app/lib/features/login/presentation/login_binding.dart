@@ -13,7 +13,9 @@ class LoginBinding extends Bindings {
     // 2. Use Case
     Get.lazyPut(() => LoginUserUseCase(Get.find()));
 
-    // 3. Controller
-    Get.lazyPut<LoginController>(() => LoginController());
+    // 3. Controller - Use put with permanent to prevent deletion during Google Sign-In
+    if (!Get.isRegistered<LoginController>()) {
+      Get.put<LoginController>(LoginController(), permanent: true);
+    }
   }
 }

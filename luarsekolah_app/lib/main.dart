@@ -4,8 +4,13 @@ import 'package:get_storage/get_storage.dart';
 import 'package:luarsekolah_app/app_pages.dart';
 
 // Import Service
-import 'package:firebase_core/firebase_core.dart'; // <-- 1. Import
+import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
+
+// Import Notification Services
+import 'package:luarsekolah_app/core/services/local_notification_service.dart';
+import 'package:luarsekolah_app/core/services/fcm_service.dart';
+import 'package:luarsekolah_app/features/notification/presentation/notification_binding.dart';
 
 // Import Fitur-fitur
 import 'package:luarsekolah_app/features/register/presentation/register_binding.dart';
@@ -25,12 +30,24 @@ Future<void> main() async {
   await GetStorage.init(); // Inisialisasi GetStorage
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
-  ); // <-- 2. Inisialisasi Firebase
+  );
+
+  // Initialize notification dependencies
+  initNotificationDependencies();
+
+  // Initialize Local Notifications
+  await LocalNotificationService().initialize();
+
+  // Initialize FCM
+  await FCMService().initialize();
+
+  // Subscribe to general notifications topic
+  await FCMService().subscribeToTopic('general');
 
   runApp(
     GetMaterialApp(
       title: 'Luar Sekolah App',
-      initialRoute: AppPages.INITIAL,
+      initialRoute: AppPages.initial,
       getPages: AppPages.routes,
       debugShowCheckedModeBanner: false,
       // --- PENTING UNTUK DATE FORMAT BAHASA INDONESIA ---
@@ -52,6 +69,8 @@ Future<void> main() async {
 }
 
 class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(

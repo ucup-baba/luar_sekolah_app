@@ -7,19 +7,20 @@ import 'package:luarsekolah_app/features/home/presentation/controllers/kelasku_c
 
 // Import Bindings Fitur
 import 'package:luarsekolah_app/features/todo/presentation/todo_binding.dart';
-import 'package:luarsekolah_app/features/course/presentation/course_binding.dart'; // <-- IMPORT BARU
-import 'package:luarsekolah_app/features/profile/presentation/profile_binding.dart'; // <-- IMPORT BARU
+import 'package:luarsekolah_app/features/course/presentation/course_binding.dart';
+import 'package:luarsekolah_app/features/profile/presentation/profile_binding.dart';
+import 'package:luarsekolah_app/features/notification/presentation/notification_binding.dart';
 
 class HomeBinding extends Bindings {
   @override
   void dependencies() {
     Get.lazyPut(() => HomeController());
     Get.lazyPut(() => KelaskuController());
-    // HAPUS: Get.lazyPut(() => AkunController()); (sudah ada di ProfileBinding)
 
     // LOAD MODUL
     TodoBinding().dependencies();
     CourseBinding().dependencies();
-    ProfileBinding().dependencies(); // <-- TAMBAHKAN INI
+    ProfileBinding().dependencies();
+    NotificationBinding().dependencies(); // Load notification dependencies for beranda_tab
   }
 }

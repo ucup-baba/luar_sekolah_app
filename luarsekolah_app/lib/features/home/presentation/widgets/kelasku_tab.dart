@@ -15,7 +15,7 @@ import 'package:luarsekolah_app/features/course/domain/entities/class_model.dart
 import 'package:luarsekolah_app/features/profile/domain/usecases/get_enrolled_courses.dart';
 
 class KelaskuTab extends GetView<KelaskuController> {
-  const KelaskuTab({Key? key}) : super(key: key);
+  const KelaskuTab({super.key});
 
   @override
   Widget build(BuildContext context) {

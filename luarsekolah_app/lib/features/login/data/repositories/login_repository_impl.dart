@@ -1,27 +1,20 @@
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart'; // <-- Import Firebase
-import 'package:google_sign_in/google_sign_in.dart'; // <-- Import Google Sign-In
 import 'package:luarsekolah_app/features/login/domain/repositories/login_repository.dart';
+import 'package:luarsekolah_app/core/services/auth_service.dart'; // <-- Import shared auth service
 
 class LoginRepositoryImpl implements LoginRepository {
-  // 1. Panggil Firebase
-  final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
-  final GoogleSignIn _googleSignIn = GoogleSignIn();
+  // 1. Use shared auth service for better performance
+  final AuthService _authService = AuthService();
 
   @override
   Future<void> login({required String email, required String password}) async {
-    // Simulasi loading
-    await Future.delayed(Duration(seconds: 2));
-
-    // 2. Ganti logika GetStorage dengan Firebase
+    // Use shared auth service for email/password login
     try {
-      await _firebaseAuth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-
-      print('Login Firebase Berhasil: $email');
+      await _authService.signInWithEmailAndPassword(email, password);
+      debugPrint('Login Firebase Berhasil: $email');
     } on FirebaseAuthException catch (e) {
-      // 3. Tangani error login
+      // Handle login errors
       if (e.code == 'user-not-found' ||
           e.code == 'wrong-password' ||
           e.code == 'invalid-credential') {
@@ -37,29 +30,17 @@ class LoginRepositoryImpl implements LoginRepository {
   @override
   Future<void> loginWithGoogle() async {
     try {
-      // Trigger the authentication flow
-      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-
-      if (googleUser == null) {
-        throw Exception('Google Sign-In dibatalkan oleh pengguna.');
-      }
-
-      // Obtain the auth details from the request
-      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
-
-      // Create a new credential
-      final AuthCredential credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
-      );
-
-      // Once signed in, return the UserCredential
-      await _firebaseAuth.signInWithCredential(credential);
-
-      print('Login dengan Google berhasil: ${googleUser.email}');
+      debugPrint('LoginRepositoryImpl: Starting Google Sign-In...');
+      // Use shared auth service for optimized Google sign-in with timeout
+      await _authService.signInWithGoogle();
+      debugPrint('LoginRepositoryImpl: Google Sign-In completed successfully');
+      debugPrint('Login dengan Google berhasil');
     } on FirebaseAuthException catch (e) {
+      debugPrint('LoginRepositoryImpl: FirebaseAuthException: ${e.code} - ${e.message}');
       throw Exception(e.message ?? 'Gagal login dengan Google.');
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('LoginRepositoryImpl: Exception during Google Sign-In: $e');
+      debugPrint('LoginRepositoryImpl: Stack trace: $stackTrace');
       throw Exception(e.toString());
     }
   }

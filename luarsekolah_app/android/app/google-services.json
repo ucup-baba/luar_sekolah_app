@@ -12,7 +12,20 @@
           "package_name": "com.example.luarsekolah_app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "739756010873-fsr7q2qtgntlq22mr3o3mor5b3ff568u.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.luarsekolah_app",
+            "certificate_hash": "d8c4130740b5b9073244fe015fb17206223f1c8a"
+          }
+        },
+        {
+          "client_id": "739756010873-kjfhvs7c7r4uff4bdl50jmgq4s0l32n6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyA3kh03FJgPxFX7597ry6g-U5KTmf-K1W4"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "739756010873-kjfhvs7c7r4uff4bdl50jmgq4s0l32n6.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "739756010873-gf6c008iut5lgfjip9ore30h75m6j4k7.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.luarsekolahApp"
+              }
+            }
+          ]
         }
       }
     }

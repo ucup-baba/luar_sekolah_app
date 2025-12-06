@@ -1,11 +1,13 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:flutter/material.dart'; // Untuk Snackbar
+import 'package:flutter/material.dart';
 import 'package:luarsekolah_app/features/profile/domain/repositories/enrolled_course_repository.dart';
+import 'package:luarsekolah_app/core/services/local_notification_service.dart';
+import 'package:luarsekolah_app/features/course/domain/usecases/get_classes.dart';
 
 class EnrolledCourseRepositoryImpl implements EnrolledCourseRepository {
   final _storage = GetStorage();
-  final String _storageKey = 'myClassProgress'; // <-- Pakai key lama
+  final String _storageKey = 'myClassProgress';
 
   final RxMap<String, double> _enrolledCourses = <String, double>{}.obs;
 
@@ -25,21 +27,49 @@ class EnrolledCourseRepositoryImpl implements EnrolledCourseRepository {
   @override
   Future<void> enrollInCourse(String classId) async {
     if (_enrolledCourses.containsKey(classId)) {
-      Get.snackbar(
-        "Gagal",
-        "Anda sudah memiliki kelas ini.",
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
+      try {
+        if (Get.context != null && Get.overlayContext != null) {
+          Get.snackbar(
+            "Gagal",
+            "Anda sudah memiliki kelas ini.",
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+            snackPosition: SnackPosition.BOTTOM,
+          );
+        }
+      } catch (e) {
+        debugPrint('Error showing snackbar: $e');
+      }
     } else {
       _enrolledCourses[classId] = 0.0;
       await _saveToStorage();
-      Get.snackbar(
-        "Berhasil!",
-        "Kelas berhasil ditambahkan ke Kelasku.",
-        backgroundColor: Colors.green,
-        colorText: Colors.white,
-      );
+      
+      // Show snackbar
+      try {
+        if (Get.context != null && Get.overlayContext != null) {
+          Get.snackbar(
+            "Berhasil!",
+            "Kelas berhasil ditambahkan ke Kelasku.",
+            backgroundColor: Colors.green,
+            colorText: Colors.white,
+            snackPosition: SnackPosition.BOTTOM,
+          );
+        }
+      } catch (e) {
+        debugPrint('Error showing snackbar: $e');
+      }
+      
+      // Send notification for class purchase
+      try {
+        final getClasses = Get.find<GetClassesUseCase>();
+        final classes = getClasses();
+        final purchasedClass = classes.firstWhereOrNull((c) => c.id == classId);
+        if (purchasedClass != null) {
+          LocalNotificationService().showClassPurchasedNotification(purchasedClass.name);
+        }
+      } catch (e) {
+        debugPrint('Error sending purchase notification: $e');
+      }
     }
   }
 

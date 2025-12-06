@@ -4,6 +4,7 @@ import 'package:luarsekolah_app/features/todo/data/datasources/todo_local_dataso
 import 'package:luarsekolah_app/features/todo/domain/entities/category_model.dart';
 import 'package:luarsekolah_app/features/todo/domain/entities/task_model.dart';
 import 'package:luarsekolah_app/features/todo/domain/repositories/todo_repository.dart';
+import 'package:luarsekolah_app/core/services/local_notification_service.dart';
 import 'package:uuid/uuid.dart';
 
 class TodoRepositoryImpl implements TodoRepository {
@@ -35,16 +36,27 @@ class TodoRepositoryImpl implements TodoRepository {
     required DateTime endTime,
     required String categoryId,
   }) async {
+    final taskId = _uuid.v4();
     final newTask = TaskModel(
-      id: _uuid.v4(),
-      title:
-          title, // Di Model kita pakai 'title', di API 'text'. Sesuaikan Model Anda.
+      id: taskId,
+      title: title,
       startTime: startTime,
       endTime: endTime,
       categoryId: categoryId,
     );
     _tasks.add(newTask);
-    await localDataSource.saveTasks(_tasks); // Simpan ke GetStorage
+    await localDataSource.saveTasks(_tasks);
+    
+    // Schedule reminder notification (30 minutes before)
+    try {
+      LocalNotificationService().scheduleTodoReminder(
+        taskId: taskId,
+        taskTitle: title,
+        taskStartTime: startTime,
+      );
+    } catch (e) {
+      debugPrint('Error scheduling todo reminder: $e');
+    }
   }
 
   @override
@@ -58,10 +70,20 @@ class TodoRepositoryImpl implements TodoRepository {
     final index = _tasks.indexWhere((task) => task.id == id);
     if (index != -1) {
       final task = _tasks[index];
+      final wasCompleted = task.isCompleted;
       task.isCompleted = !task.isCompleted;
       _tasks[index] = task;
       _tasks.refresh();
       await localDataSource.saveTasks(_tasks);
+      
+      // Show notification when task is completed
+      if (!wasCompleted && task.isCompleted) {
+        try {
+          LocalNotificationService().showTaskCompletedNotification(task.title);
+        } catch (e) {
+          debugPrint('Error showing task completed notification: $e');
+        }
+      }
     }
   }
 
@@ -92,7 +114,7 @@ class TodoRepositoryImpl implements TodoRepository {
     final newCategory = CategoryModel(
       id: _uuid.v4(),
       name: name,
-      colorValue: color.value,
+      colorValue: color.toARGB32(),
     );
     _categories.add(newCategory);
     await localDataSource.saveCategories(_categories);
@@ -105,7 +127,7 @@ class TodoRepositoryImpl implements TodoRepository {
       orElse: () => CategoryModel(
         id: 'null',
         name: 'Unknown',
-        colorValue: Colors.grey.value,
+        colorValue: Colors.grey.toARGB32(),
       ),
     );
   }

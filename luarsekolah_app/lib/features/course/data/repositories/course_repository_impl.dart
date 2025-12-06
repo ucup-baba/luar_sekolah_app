@@ -7,6 +7,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:luarsekolah_app/features/course/domain/entities/class_category_model.dart';
 import 'package:luarsekolah_app/features/course/domain/entities/class_model.dart';
 import 'package:luarsekolah_app/features/course/domain/repositories/course_repository.dart';
+import 'package:luarsekolah_app/core/services/local_notification_service.dart';
 import 'package:uuid/uuid.dart';
 
 // 1. Implementasi Kontrak CourseRepository
@@ -44,7 +45,7 @@ class CourseRepositoryImpl implements CourseRepository {
     final newCategory = ClassCategoryModel(
       id: _uuid.v4(),
       name: name,
-      colorValue: color.value,
+      colorValue: color.toARGB32(),
     );
     _categories.add(newCategory);
     _saveCategoriesToStorage();
@@ -57,7 +58,7 @@ class CourseRepositoryImpl implements CourseRepository {
       orElse: () => ClassCategoryModel(
         id: 'null',
         name: 'Unknown',
-        colorValue: Colors.grey.value,
+        colorValue: Colors.grey.toARGB32(),
       ),
     );
   }
@@ -82,6 +83,13 @@ class CourseRepositoryImpl implements CourseRepository {
     _classes.add(newClass);
     _saveClassesToStorage();
     _classes.refresh();
+    
+    // Send notification for new class
+    try {
+      LocalNotificationService().showNewClassNotification(name);
+    } catch (e) {
+      debugPrint('Error sending new class notification: $e');
+    }
   }
 
   @override

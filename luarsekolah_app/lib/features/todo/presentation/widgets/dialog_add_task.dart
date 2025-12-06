@@ -21,11 +21,10 @@ class AddTaskDialog extends StatefulWidget {
   final TaskModel? taskToEdit;
   // ...c
 
-  const AddTaskDialog({Key? key, required this.onTaskSaved, this.taskToEdit})
-    : super(key: key);
+  const AddTaskDialog({super.key, required this.onTaskSaved, this.taskToEdit});
 
   @override
-  _AddTaskDialogState createState() => _AddTaskDialogState();
+  State<AddTaskDialog> createState() => _AddTaskDialogState();
 }
 
 class _AddTaskDialogState extends State<AddTaskDialog> {
@@ -132,8 +131,8 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
 
   // --- UI Tambah Kategori ---
   void _showAddCategoryDialog() {
-    final _categoryNameController = TextEditingController();
-    Color _newCategoryColor = Colors.blue;
+    final categoryNameController = TextEditingController();
+    Color newCategoryColor = Colors.blue;
 
     Get.dialog(
       AlertDialog(
@@ -142,7 +141,7 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
-              controller: _categoryNameController,
+              controller: categoryNameController,
               decoration: InputDecoration(labelText: 'Nama Kategori'),
             ),
             SizedBox(height: 20),
@@ -151,8 +150,8 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
             // Pemilih Warna
             SingleChildScrollView(
               child: ColorPicker(
-                pickerColor: _newCategoryColor,
-                onColorChanged: (color) => _newCategoryColor = color,
+                pickerColor: newCategoryColor,
+                onColorChanged: (color) => newCategoryColor = color,
                 pickerAreaHeightPercent: 0.8,
               ),
             ),
@@ -162,12 +161,12 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
           TextButton(onPressed: () => Get.back(), child: Text('Batal')),
           ElevatedButton(
             onPressed: () {
-              if (_categoryNameController.text.isNotEmpty) {
+              if (categoryNameController.text.isNotEmpty) {
                 // --- GANTI LOGIKA INI ---
                 addCategoryUseCase(
                   // Ganti
-                  name: _categoryNameController.text,
-                  color: _newCategoryColor,
+                  name: categoryNameController.text,
+                  color: newCategoryColor,
                 );
                 Get.back();
                 setState(() {
@@ -289,7 +288,7 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                     // Obx diperlukan agar dropdown update saat kategori baru ditambah
                     child: Obx(
                       () => DropdownButtonFormField<CategoryModel>(
-                        value: _selectedCategory,
+                        initialValue: _selectedCategory,
                         items: getCategoriesUseCase().map((category) {
                           // Ganti
                           return DropdownMenuItem(

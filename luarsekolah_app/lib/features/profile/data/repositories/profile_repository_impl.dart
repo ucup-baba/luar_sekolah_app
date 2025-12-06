@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:firebase_auth/firebase_auth.dart'; // <-- 1. Import
 import 'package:luarsekolah_app/features/profile/domain/entities/user_model.dart';
@@ -16,7 +17,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
   String _getStorageKey(String key) {
     if (_currentUserId == null) {
       // Ini seharusnya tidak terjadi jika user sudah login
-      print("PERINGATAN: User tidak login saat mengakses profile.");
+      debugPrint("PERINGATAN: User tidak login saat mengakses profile.");
       return 'guest_$key'; // Kunci darurat
     }
     // Kunci unik per user, misal: 'profile_abc123_name'

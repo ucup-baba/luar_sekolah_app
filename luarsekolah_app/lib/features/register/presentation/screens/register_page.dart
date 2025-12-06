@@ -5,6 +5,8 @@ import 'package:get/get.dart';
 import 'package:luarsekolah_app/features/register/presentation/controllers/register_controller.dart';
 
 class RegistrationPage extends GetView<RegistrationController> {
+  const RegistrationPage({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -55,7 +57,7 @@ class RegistrationPage extends GetView<RegistrationController> {
         Container(
           padding: EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.2),
+            color: Colors.white.withValues(alpha: 0.2),
             shape: BoxShape.circle,
           ),
           child: Icon(
@@ -79,7 +81,7 @@ class RegistrationPage extends GetView<RegistrationController> {
           'Buat akun untuk mulai belajar',
           style: TextStyle(
             fontSize: 16,
-            color: Colors.white.withOpacity(0.9),
+            color: Colors.white.withValues(alpha: 0.9),
           ),
           textAlign: TextAlign.center,
         ),
@@ -95,7 +97,7 @@ class RegistrationPage extends GetView<RegistrationController> {
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 20,
             offset: Offset(0, 10),
           ),
@@ -141,20 +143,29 @@ class RegistrationPage extends GetView<RegistrationController> {
   }
 
   Widget _buildGoogleButton() {
-    return Container(
+    return Obx(() => Container(
       height: 50,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: Offset(0, 4),
           ),
         ],
       ),
       child: ElevatedButton.icon(
-        icon: Container(
+        icon: controller.isGoogleSignInLoading.value
+          ? SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation<Color>(Colors.grey),
+              ),
+            )
+          : Container(
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: Colors.white,
@@ -166,14 +177,18 @@ class RegistrationPage extends GetView<RegistrationController> {
           ),
         ),
         label: Text(
-          'Daftar dengan Google',
+          controller.isGoogleSignInLoading.value
+            ? 'Menghubungkan...'
+            : 'Daftar dengan Google',
           style: TextStyle(
             color: Colors.black87,
             fontSize: 16,
             fontWeight: FontWeight.w500,
           ),
         ),
-        onPressed: controller.registerWithGoogle,
+        onPressed: controller.isGoogleSignInLoading.value
+          ? null
+          : controller.registerWithGoogle,
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.white,
           foregroundColor: Colors.black,
@@ -184,7 +199,7 @@ class RegistrationPage extends GetView<RegistrationController> {
           padding: EdgeInsets.symmetric(horizontal: 24),
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildDivider() {
@@ -244,7 +259,7 @@ class RegistrationPage extends GetView<RegistrationController> {
               visible: controller.isNameCriteriaVisible.value,
               child: Padding(
                 padding: const EdgeInsets.only(top: 8.0, left: 4.0),
-                child: _ValidationCheckItem(
+                child: _validationCheckItem(
                   text: 'Minimal 3 huruf',
                   isValid: controller.isNameMin3Chars.value,
                 ),
@@ -339,11 +354,11 @@ class RegistrationPage extends GetView<RegistrationController> {
                 padding: const EdgeInsets.only(top: 8.0, left: 4.0),
                 child: Column(
                   children: [
-                    _ValidationCheckItem(
+                    _validationCheckItem(
                       text: 'Format nomor diawali 62',
                       isValid: controller.isWhatsappStartsWith62.value,
                     ),
-                    _ValidationCheckItem(
+                    _validationCheckItem(
                       text: 'Minimal 10 angka',
                       isValid: controller.isWhatsappMin10Digits.value,
                     ),
@@ -409,19 +424,19 @@ class RegistrationPage extends GetView<RegistrationController> {
                 padding: const EdgeInsets.only(top: 8.0, left: 4.0),
                 child: Column(
                   children: [
-                    _ValidationCheckItem(
+                    _validationCheckItem(
                       text: 'Minimal 8 karakter',
                       isValid: controller.hasMin8Chars.value,
                     ),
-                    _ValidationCheckItem(
+                    _validationCheckItem(
                       text: 'Terdapat 1 huruf kapital',
                       isValid: controller.hasUppercase.value,
                     ),
-                    _ValidationCheckItem(
+                    _validationCheckItem(
                       text: 'Terdapat 1 angka',
                       isValid: controller.hasNumber.value,
                     ),
-                    _ValidationCheckItem(
+                    _validationCheckItem(
                       text: 'Terdapat 1 karakter simbol',
                       isValid: controller.hasSymbol.value,
                     ),
@@ -461,7 +476,7 @@ class RegistrationPage extends GetView<RegistrationController> {
           Container(
             padding: EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.green.withOpacity(0.1),
+              color: Colors.green.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(
@@ -490,7 +505,7 @@ class RegistrationPage extends GetView<RegistrationController> {
               decoration: TextDecoration.underline,
             ),
             recognizer: TapGestureRecognizer()..onTap = () {
-              // TODO: Open terms and conditions
+              _showTermsAndConditionsDialog();
             },
           ),
         ],
@@ -510,7 +525,7 @@ class RegistrationPage extends GetView<RegistrationController> {
           boxShadow: controller.isFormValid.value
               ? [
                   BoxShadow(
-                    color: Color(0xFF667EEA).withOpacity(0.3),
+                    color: Color(0xFF667EEA).withValues(alpha: 0.3),
                     blurRadius: 8,
                     offset: Offset(0, 4),
                   ),
@@ -519,19 +534,19 @@ class RegistrationPage extends GetView<RegistrationController> {
         ),
         child: ElevatedButton(
           onPressed: controller.isFormValid.value ? controller.register : null,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.transparent,
+            shadowColor: Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
           child: Text(
             'Daftarkan Akun',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: Colors.white,
-            ),
-          ),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.transparent,
-            shadowColor: Colors.transparent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
             ),
           ),
         ),
@@ -544,7 +559,7 @@ class RegistrationPage extends GetView<RegistrationController> {
       textAlign: TextAlign.center,
       text: TextSpan(
         text: 'Sudah punya akun? ',
-        style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 16),
+        style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 16),
         children: [
           TextSpan(
             text: 'Masuk ke akunmu',
@@ -560,7 +575,7 @@ class RegistrationPage extends GetView<RegistrationController> {
     );
   }
 
-  Widget _ValidationCheckItem({required String text, required bool isValid}) {
+  Widget _validationCheckItem({required String text, required bool isValid}) {
     return Row(
       children: [
         Icon(
@@ -577,6 +592,83 @@ class RegistrationPage extends GetView<RegistrationController> {
           ),
         ),
       ],
+    );
+  }
+
+  void _showTermsAndConditionsDialog() {
+    Get.dialog(
+      AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        title: Text(
+          'Syarat dan Ketentuan',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF667EEA),
+          ),
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '1. Pendahuluan',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Dengan menggunakan aplikasi Luarsekolah, Anda menyetujui syarat dan ketentuan berikut.',
+              ),
+              SizedBox(height: 16),
+              Text(
+                '2. Penggunaan Layanan',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Anda setuju untuk menggunakan layanan ini hanya untuk tujuan yang sah dan sesuai dengan hukum yang berlaku.',
+              ),
+              SizedBox(height: 16),
+              Text(
+                '3. Akun Pengguna',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Anda bertanggung jawab untuk menjaga kerahasiaan akun dan kata sandi Anda.',
+              ),
+              SizedBox(height: 16),
+              Text(
+                '4. Privasi',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Kami menghargai privasi Anda. Data pribadi yang Anda berikan akan dilindungi sesuai dengan kebijakan privasi kami.',
+              ),
+              SizedBox(height: 16),
+              Text(
+                '5. Konten',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Semua materi pembelajaran dan konten dalam aplikasi dilindungi hak cipta dan tidak boleh didistribusikan tanpa izin.',
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: Text(
+              'Tutup',
+              style: TextStyle(color: Color(0xFF667EEA)),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

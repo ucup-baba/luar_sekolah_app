@@ -31,9 +31,9 @@ class TodoLocalDataSource {
     }
     // Return default categories if empty
     return [
-      CategoryModel(id: '1', name: 'Pendidikan', colorValue: Colors.blue.value),
-      CategoryModel(id: '2', name: 'Olahraga', colorValue: Colors.orange.value),
-      CategoryModel(id: '3', name: 'Home', colorValue: Colors.purple.value),
+      CategoryModel(id: '1', name: 'Pendidikan', colorValue: Colors.blue.toARGB32()),
+      CategoryModel(id: '2', name: 'Olahraga', colorValue: Colors.orange.toARGB32()),
+      CategoryModel(id: '3', name: 'Home', colorValue: Colors.purple.toARGB32()),
     ];
   }
 

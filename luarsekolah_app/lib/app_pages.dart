@@ -10,51 +10,54 @@ import 'package:luarsekolah_app/features/verification/presentation/verification_
 import 'package:luarsekolah_app/features/verification/presentation/screens/verification_page.dart';
 import 'package:luarsekolah_app/features/course/presentation/add_class_binding.dart';
 import 'package:luarsekolah_app/features/course/presentation/screens/add_class_page.dart';
-// Import Scaffold untuk halaman home
+import 'package:luarsekolah_app/features/notification/presentation/notification_binding.dart';
+import 'package:luarsekolah_app/features/notification/presentation/screens/notification_page.dart';
 
 // Kelas ini hanya untuk menyimpan nama rute
 class AppRoutes {
-  static const HOME = '/home';
-  static const LOGIN = '/login';
-  static const REGISTER = '/register';
-  static const VERIFICATION = '/verification';
-  static const ADD_CLASS = '/add-class';
+  static const home = '/home';
+  static const login = '/login';
+  static const register = '/register';
+  static const verification = '/verification';
+  static const addClass = '/add-class';
+  static const notifications = '/notifications';
 }
 
 // Kelas ini berisi daftar GetPage
 class AppPages {
   // Tentukan rute awal di sini
-  static const INITIAL = AppRoutes.LOGIN;
+  static const initial = AppRoutes.login;
 
   static final routes = [
     GetPage(
-      name: AppRoutes.LOGIN,
+      name: AppRoutes.login,
       page: () => LoginPage(),
       binding: LoginBinding(),
     ),
     GetPage(
-      name: AppRoutes.REGISTER,
+      name: AppRoutes.register,
       page: () => RegistrationPage(),
       binding: RegistrationBinding(),
     ),
     GetPage(
-      name: AppRoutes.VERIFICATION,
+      name: AppRoutes.verification,
       page: () => VerificationPage(),
       binding: VerificationBinding(),
     ),
     GetPage(
-      name: AppRoutes.HOME,
+      name: AppRoutes.home,
       page: () => const HomePage(),
       binding: HomeBinding(),
     ),
     GetPage(
-      name: AppRoutes.ADD_CLASS,
+      name: AppRoutes.addClass,
       page: () => AddClassPage(),
       binding: AddClassBinding(),
     ),
-
-    // Halaman placeholder '/home' yang Anda buat di login controller
-    // tidak diperlukan lagi karena kita sudah mendaftarkan
-    // '/home' yang asli di atas.
+    GetPage(
+      name: AppRoutes.notifications,
+      page: () => const NotificationPage(),
+      binding: NotificationBinding(),
+    ),
   ];
 }

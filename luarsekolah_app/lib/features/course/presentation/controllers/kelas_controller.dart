@@ -17,33 +17,97 @@ class KelasController extends GetxController {
   // Akses daftar kelas lewat Use Case
   RxList<ClassModel> get classes => getClassesUseCase();
 
-  void goToTambahKelas() {
-    Get.toNamed(AppRoutes.ADD_CLASS);
+  Future<void> goToTambahKelas() async {
+    final result = await Get.toNamed(AppRoutes.addClass);
+    if (result == true) {
+      _showSuccessSnackbar('Kelas berhasil ditambahkan.');
+    }
   }
 
-  void goToEditKelas(ClassModel kelas) {
-    Get.toNamed(AppRoutes.ADD_CLASS, arguments: kelas);
+  Future<void> goToEditKelas(ClassModel kelas) async {
+    final result = await Get.toNamed(AppRoutes.addClass, arguments: kelas);
+    if (result == true) {
+      _showSuccessSnackbar('Kelas berhasil diperbarui.');
+    }
   }
 
-  void deleteKelas(String id) {
-    Get.dialog(
+  void _showSuccessSnackbar(String message) {
+    // Use post-frame callback to ensure overlay is ready
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (Get.context != null) {
+        ScaffoldMessenger.of(Get.context!).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                Icon(Icons.check_circle, color: Colors.white),
+                SizedBox(width: 12),
+                Text(message),
+              ],
+            ),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+            margin: EdgeInsets.all(16),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          ),
+        );
+      }
+    });
+  }
+
+  Future<void> deleteKelas(String id) async {
+    final confirmed = await Get.dialog<bool>(
       AlertDialog(
         title: Text('Hapus Kelas'),
         content: Text('Apakah Anda yakin ingin menghapus kelas ini?'),
         actions: [
-          TextButton(onPressed: () => Get.back(), child: Text('Batal')),
+          TextButton(
+            onPressed: () => Get.back(result: false),
+            child: Text('Batal'),
+          ),
           ElevatedButton(
-            onPressed: () {
-              // Panggil Use Case
-              deleteClassUseCase(id);
-              Get.back();
-              Get.snackbar('Berhasil', 'Kelas telah dihapus.');
-            },
+            onPressed: () => Get.back(result: true),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             child: Text('Hapus'),
           ),
         ],
       ),
     );
+
+    if (confirmed != true) return;
+
+    try {
+      // Panggil Use Case untuk menghapus kelas
+      await deleteClassUseCase(id);
+      
+      // Tampilkan snackbar dengan aman menggunakan ScaffoldMessenger
+      _showSuccessSnackbar('Kelas berhasil dihapus.');
+    } catch (e) {
+      debugPrint('Error deleting class: $e');
+      _showErrorSnackbar('Terjadi kesalahan saat menghapus kelas.');
+    }
+  }
+
+  void _showErrorSnackbar(String message) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (Get.context != null) {
+        ScaffoldMessenger.of(Get.context!).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                Icon(Icons.error, color: Colors.white),
+                SizedBox(width: 12),
+                Expanded(child: Text(message)),
+              ],
+            ),
+            backgroundColor: Colors.red,
+            duration: Duration(seconds: 3),
+            behavior: SnackBarBehavior.floating,
+            margin: EdgeInsets.all(16),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          ),
+        );
+      }
+    });
   }
 }
